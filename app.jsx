@@ -179,7 +179,7 @@ const TRANSLATIONS = {
     triviaWrong: 'Wrong! 😅',
     triviaTimeout: "Time's up! ⏰",
     triviaClose: 'Continue',
-    triviaPoints: 'Trivia',
+    triviaPoints: 'ACERTOS',
     triviaPodiumTitle: 'TRIVIA RANKING',
     triviaPodiumSubtitle: 'Who got the most right?',
   },
@@ -263,7 +263,7 @@ const TRANSLATIONS = {
     triviaWrong: 'Errado! 😅',
     triviaTimeout: 'Tempo esgotado! ⏰',
     triviaClose: 'Continuar',
-    triviaPoints: 'Trivia',
+    triviaPoints: 'ACERTOS',
     triviaPodiumTitle: 'RANKING DE TRIVIA',
     triviaPodiumSubtitle: 'Quem mais acertou?',
   },
@@ -347,7 +347,7 @@ const TRANSLATIONS = {
     triviaWrong: '¡Incorrecto! 😅',
     triviaTimeout: '¡Tiempo agotado! ⏰',
     triviaClose: 'Continuar',
-    triviaPoints: 'Trivia',
+    triviaPoints: 'ACERTOS',
     triviaPodiumTitle: 'RANKING DE TRIVIA',
     triviaPodiumSubtitle: '¿Quién acertó más?',
   },
@@ -577,46 +577,46 @@ const TRIVIA_QUESTIONS = {
 // ---------- Fake Ads ----------
 const FAKE_ADS = {
   pt: [
-    { title: 'ARMAZÉM PARAÍBA', tagline: 'O sofá dura dois anos. O carnê, vinte.' },
-    { title: 'BRISANET', tagline: 'Internet de fibra óptica. Fibra que desaparece quando chove.' },
-    { title: 'POSTO SÃO LUIZ', tagline: 'Gasolina a preço de uísque importado. Café a preço de gasolina.' },
+    { title: 'ARMAZÉM PARAÍBA', tagline: 'O parcelamento dura mais que o produto.' },
+    { title: 'BRISANET', tagline: 'Fibra óptica que some quando chove.' },
+    { title: 'POSTO SÃO LUIZ', tagline: 'Onde o café custa como gasolina e a gasolina como uísque.' },
     { title: 'REAL BUS', tagline: 'O único ônibus do Nordeste com clima de Sibéria.' },
     { title: 'CAGEPA', tagline: 'Cobramos com precisão pela água que o cano ainda não conhece.' },
-    { title: 'SÃO BRAZ', tagline: 'O café que acorda. O cuscuz que sustenta. A conta que assusta.' },
+    { title: 'SÃO BRAZ', tagline: 'Tudo que você ama, numa conta que assusta.' },
     { title: 'ENERGISA', tagline: 'A conta chega antes da luz.' },
     { title: 'UNIMED JP', tagline: 'Cuide da sua saúde — a consulta é só daqui seis meses.' },
-    { title: 'ALPARGATAS', tagline: 'Resistente a tudo. Exceto ao chão.' },
+    { title: 'ALPARGATAS', tagline: 'Resistente a tudo, exceto ao chão.' },
     { title: 'UNIFACISA', tagline: 'Diplomas entregues com vento incluso.' },
-    { title: 'REDE COMPRAS', tagline: 'Promoção todo dia. Desconto, só no cartaz.' },
-    { title: 'MANAÍRA SHOPPING', tagline: 'Você entra de carteira cheia. A gente trata do resto.' },
+    { title: 'REDE COMPRAS', tagline: 'Promoção todo dia, desconto só no cartaz.' },
+    { title: 'MANAÍRA SHOPPING', tagline: 'Você entra de carteira cheia e a gente cuida do resto.' },
   ],
   en: [
-    { title: 'ARMAZÉM PARAÍBA', tagline: 'The sofa lasts two years. The installment plan, twenty.' },
-    { title: 'BRISANET', tagline: 'Fiber optic internet. Fiber that vanishes when it rains.' },
-    { title: 'POSTO SÃO LUIZ', tagline: 'Gas at imported whiskey prices. Coffee at gas prices.' },
+    { title: 'ARMAZÉM PARAÍBA', tagline: 'The installment plan outlasts the product.' },
+    { title: 'BRISANET', tagline: 'Fiber optic internet that vanishes when it rains.' },
+    { title: 'POSTO SÃO LUIZ', tagline: 'Where coffee costs like gas and gas costs like whiskey.' },
     { title: 'REAL BUS', tagline: 'The only bus in the Northeast with a Siberian climate setting.' },
     { title: 'CAGEPA', tagline: 'Precision billing for water the pipes have yet to meet.' },
-    { title: 'SÃO BRAZ', tagline: 'The coffee that wakes you. The cuscuz that feeds you. The bill that haunts you.' },
+    { title: 'SÃO BRAZ', tagline: 'Everything you love, in a bill that haunts you.' },
     { title: 'ENERGISA', tagline: 'The bill arrives before the power does.' },
     { title: 'UNIMED JP', tagline: 'Take care of your health — your appointment is in six months.' },
-    { title: 'ALPARGATAS', tagline: 'Built to last. Except on pavement.' },
+    { title: 'ALPARGATAS', tagline: 'Built to last everything, except the floor.' },
     { title: 'UNIFACISA', tagline: 'Degrees delivered with complimentary wind.' },
-    { title: 'REDE COMPRAS', tagline: 'Sales every day. Discounts only on the sign.' },
-    { title: 'MANAÍRA SHOPPING', tagline: 'You walk in with a full wallet. We handle the rest.' },
+    { title: 'REDE COMPRAS', tagline: 'Sales every day, discounts only on the sign.' },
+    { title: 'MANAÍRA SHOPPING', tagline: 'You walk in with a full wallet and we handle the rest.' },
   ],
   es: [
-    { title: 'ARMAZÉM PARAÍBA', tagline: 'El sofá dura dos años. El carnê, veinte.' },
-    { title: 'BRISANET', tagline: 'Internet de fibra óptica. Fibra que desaparece cuando llueve.' },
-    { title: 'POSTO SÃO LUIZ', tagline: 'Gasolina a precio de whisky importado. Café a precio de gasolina.' },
+    { title: 'ARMAZÉM PARAÍBA', tagline: 'El carnê dura más que el producto.' },
+    { title: 'BRISANET', tagline: 'Fibra óptica que desaparece cuando llueve.' },
+    { title: 'POSTO SÃO LUIZ', tagline: 'Donde el café cuesta como gasolina y la gasolina como whisky.' },
     { title: 'REAL BUS', tagline: 'El único autobús del Nordeste con clima de Siberia.' },
     { title: 'CAGEPA', tagline: 'Cobramos con precisión por el agua que el caño aún no conoce.' },
-    { title: 'SÃO BRAZ', tagline: 'El café que despierta. El cuscuz que alimenta. La factura que asusta.' },
+    { title: 'SÃO BRAZ', tagline: 'Todo lo que amas, en una factura que asusta.' },
     { title: 'ENERGISA', tagline: 'La factura llega antes que la luz.' },
     { title: 'UNIMED JP', tagline: 'Cuida tu salud — la consulta es en seis meses.' },
-    { title: 'ALPARGATAS', tagline: 'Resistente a todo. Excepto al suelo.' },
+    { title: 'ALPARGATAS', tagline: 'Resistente a todo, excepto al suelo.' },
     { title: 'UNIFACISA', tagline: 'Títulos entregados con viento incluido.' },
-    { title: 'REDE COMPRAS', tagline: 'Ofertas todos los días. Descuentos, solo en el cartel.' },
-    { title: 'MANAÍRA SHOPPING', tagline: 'Entras con la billetera llena. Nosotros nos encargamos del resto.' },
+    { title: 'REDE COMPRAS', tagline: 'Ofertas todos los días, descuentos solo en el cartel.' },
+    { title: 'MANAÍRA SHOPPING', tagline: 'Entras con la billetera llena y nosotros nos encargamos del resto.' },
   ],
 };
 
@@ -970,16 +970,15 @@ function GameConfetti() {
 // ---------- Fake Ad Modal ----------
 function FakeAdModal({ ad, lang, onClose, isHost = false }) {
   useEffect(() => { playFx('ad'); }, []);
-  const header = lang === 'pt' ? 'OFERECIMENTO:' : lang === 'es' ? 'PRESENTADO POR:' : 'BROUGHT TO YOU BY:';
   return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 96, background: '#100800', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 24, animation: 'fadeIn 250ms ease forwards' }}>
+    <div style={{ position: 'fixed', inset: 0, zIndex: 96, background: '#100800', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 32, animation: 'fadeIn 250ms ease forwards' }}>
       {isHost && (
         <button onClick={onClose} style={{ position: 'absolute', top: 18, right: 18, width: 44, height: 44, background: 'rgba(255,150,0,0.15)', border: '2px solid rgba(255,150,0,0.4)', borderRadius: 14, fontSize: 20, fontWeight: 900, color: '#ff9600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>✕</button>
       )}
-      <div style={{ maxWidth: 520, width: '100%', textAlign: 'center' }}>
-        <div style={{ fontSize: 11, fontWeight: 900, color: '#ff9600', letterSpacing: '0.28em', marginBottom: 24 }}>{header}</div>
-        <div style={{ fontSize: 'clamp(28px, 6vw, 52px)', fontWeight: 900, color: '#ffffff', letterSpacing: '0.04em', lineHeight: 1.1, marginBottom: 28, textTransform: 'uppercase' }}>{ad.title}</div>
-        <div style={{ fontSize: 'clamp(16px, 2.8vw, 24px)', fontWeight: 700, color: '#ffe0a0', fontStyle: 'italic', lineHeight: 1.5 }}>"{ad.tagline}"</div>
+      <div style={{ maxWidth: 560, width: '100%', textAlign: 'center', fontWeight: 900, lineHeight: 1.4 }}>
+        <div style={{ fontSize: 'clamp(11px, 2vw, 15px)', color: '#ffe0a0', letterSpacing: '0.12em', marginBottom: 8 }}>OFERECIMENTO:</div>
+        <div style={{ fontSize: 'clamp(22px, 5vw, 42px)', color: '#ff9600', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 12 }}>{ad.title}</div>
+        <div style={{ fontSize: 'clamp(14px, 3vw, 22px)', color: '#ffffff', fontWeight: 700 }}>{ad.tagline}</div>
       </div>
     </div>
   );
@@ -1069,7 +1068,7 @@ function TriviaActiveModal({ trivia, room, playerId, isHost, lang }) {
 
   const answeredIdx = answered && trivia.answer !== 'timeout' ? parseInt(trivia.answer) : null;
   const isCorrect = answeredIdx === qData?.ans;
-  const timerColor = timeLeft > 20 ? '#58cc02' : timeLeft > 10 ? '#ff9600' : '#ff4b4b';
+  const timerColor = '#1cb0f6';
   if (isReady) {
     return (
       <div style={{ position: 'fixed', inset: 0, zIndex: 88, background: 'rgba(31,41,55,0.6)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, animation: 'fadeIn 180ms ease forwards' }}>
@@ -1878,7 +1877,7 @@ function CastScreen({ me, room, onExit }) {
   const allPlayers = Object.values(session.players || {});
   const leaderboard = allPlayers.filter(p => p.uid !== session?.hostUid).map(p => ({ name: p.name, hits: (p.marked || []).length, avatar: mascotFor(p.name), bingo: p.bingo, triviaScore: (session?.triviaScores || {})[p.id] || 0 })).sort((a, b) => b.hits - a.hits).map((p, i) => ({ ...p, color: i === 0 ? '#ffc800' : i === 1 ? '#afafaf' : i === 2 ? '#cd7f32' : '#6b6b6b' }));
   const myRank = Math.max(1, leaderboard.findIndex(p => p.name === me.name) + 1);
-  const FREE_CELL = { bg: '#3c3c3c', border: '2px solid #222222', shadow: '0 2px 0 #222222', fg: '#ffffff' };
+  const FREE_CELL = { bg: '#ff9600', border: '2px solid #cc7700', shadow: '0 2px 0 #cc7700', fg: '#ffffff' };
 
   return (
     <div style={{ width: '100%', height: '100vh', overflow: 'hidden', background: '#f7fafc', fontFamily: '"Nunito", system-ui, sans-serif', color: '#3c3c3c', display: 'flex', justifyContent: 'center', padding: '3vh clamp(14px, 3vw, 24px)', boxSizing: 'border-box' }}>
