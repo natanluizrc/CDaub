@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>DaubCard — Promo</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=block" rel="stylesheet" />
+<style>
+  :root {
+    --green: #58cc02; --green-d: #46a302;
+    --blue: #1cb0f6;  --blue-d: #0d8fcc;
+    --orange: #ff9600; --orange-d: #cc7700;
+    --red: #ff4b4b;   --gray: #6b6b6b;
+    --ink: #3c3c3c;   --bg: #f7fafc;
+    --paper: #f4e4c1; --wood: #8a5a2b; --wood-d: #5e3a17; --bean: #6b3a1e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #111; overflow: hidden; }
+  body { font-family: 'Nunito', system-ui, sans-serif; color: var(--ink); }
+  #stage { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; overflow: hidden; background: var(--bg); transform-origin: 0 0; }
+  .abs { position: absolute; }
+  .scene { position: absolute; inset: 0; }
+  .center-x { left: 50%; transform: translateX(-50%); }
+
+  /* ---------- captions ---------- */
+  .cap { position: absolute; left: 60px; right: 60px; text-align: center; }
+  .cap h1 { font-size: 84px; font-weight: 900; line-height: 1.05; letter-spacing: -0.01em; }
+  .cap p  { font-size: 44px; font-weight: 800; color: var(--gray); margin-top: 18px; line-height: 1.2; }
+
+  /* ---------- retro ---------- */
+  .retro-bg { background:
+      radial-gradient(circle at 20% 15%, rgba(255,255,255,0.35), transparent 40%),
+      radial-gradient(circle at 85% 80%, rgba(120,70,20,0.10), transparent 45%),
+      repeating-linear-gradient(0deg, rgba(120,80,30,0.035) 0 2px, transparent 2px 6px),
+      var(--paper); }
+  .bubble { position: absolute; background: #fff; border: 5px solid var(--wood-d); border-radius: 36px; padding: 22px 34px; font-size: 50px; font-weight: 900; color: var(--wood-d); box-shadow: 0 10px 0 rgba(94,58,23,0.25); white-space: nowrap; }
+  .bubble.tail::after { content: ''; position: absolute; bottom: -34px; left: 70px; border: 18px solid transparent; border-top: 22px solid var(--wood-d); }
+  .papercard { position: absolute; left: 190px; top: 1180px; width: 700px; height: 640px; background: #fffaf0; border: 6px solid var(--wood-d); border-radius: 18px; box-shadow: 0 18px 0 rgba(94,58,23,0.25); padding: 20px; transform-origin: 50% 100%; }
+  .papercard .hdr { display: grid; grid-template-columns: repeat(5, 1fr); text-align: center; font-size: 64px; font-weight: 900; color: #c0392b; height: 84px; }
+  .papercard .grid { display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); height: 500px; border-top: 3px solid var(--wood-d); border-left: 3px solid var(--wood-d); }
+  .papercard .grid div { border-right: 3px solid var(--wood-d); border-bottom: 3px solid var(--wood-d); display: flex; align-items: center; justify-content: center; font-family: 'Courier New', monospace; font-weight: 700; font-size: 46px; color: #4a3520; }
+  .bean { position: absolute; width: 64px; height: 44px; border-radius: 50%; background: radial-gradient(ellipse at 35% 30%, #a0613a 0 18%, var(--bean) 45%, #3e200f 100%); box-shadow: 0 4px 0 rgba(0,0,0,0.25); }
+  .bean::after { content: ''; position: absolute; left: 26px; top: 8px; width: 12px; height: 26px; border-radius: 50%; background: rgba(255,240,220,0.55); transform: rotate(10deg); }
+  /* ---------- modern / app: landscape phone, mirrors the real app layout ---------- */
+  .cap { z-index: 10; }
+  .lphone { position: absolute; left: 20px; top: 700px; width: 1040px; height: 500px; background: #1d1d1f; border-radius: 86px; padding: 18px; box-shadow: 0 40px 80px rgba(0,0,0,0.25), inset 0 0 0 4px #3a3a3c; transform-origin: 50% 50%; }
+  .lscreen { position: relative; width: 100%; height: 100%; border-radius: 70px; overflow: hidden; background: #f7fafc; }
+  .island { position: absolute; left: 16px; top: 50%; width: 34px; height: 110px; margin-top: -55px; border-radius: 20px; background: #1d1d1f; z-index: 40; }
+  .app { position: absolute; left: 0; top: 0; width: 844px; height: 390px; transform-origin: 0 0; transform: scale(1.18957); color: #3c3c3c; }
+  .app-in { position: absolute; left: 44px; right: 44px; top: 12px; bottom: 12px; display: flex; flex-direction: column; gap: 19px; }
+  .ahdr { flex: 1; min-height: 0; display: grid; gap: 6px; padding: 0 8px; }
+  .wm { display: flex; flex-direction: column; justify-content: center; gap: 3px; }
+  .wm div { font-size: 15.6px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
+  .wm div + div { color: #6b6b6b; }
+  .pb { position: relative; }
+  .pb .box { height: 100%; background: #fff; border: 2px solid; border-radius: 10px; overflow: hidden; }
+  .pb .fill { height: 100%; width: 0; box-shadow: inset 0 -2px 0 rgba(0,0,0,0.12); }
+  .pb .pct { position: absolute; top: 50%; font-size: 14px; font-weight: 900; letter-spacing: 0.04em; white-space: nowrap; z-index: 1; }
+  .sc { border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 900; color: #fff; line-height: 1; }
+  .agrid { flex: 6; min-height: 0; background: #fff; border-radius: 17px; padding: 8px; display: grid; gap: 6px; }
+  .hc { min-width: 0; min-height: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 900; letter-spacing: 0.02em; background: #fafafa; border: 2px solid #ececec; box-shadow: 0 2px 0 #ececec; color: #3c3c3c; }
+  .abtn { flex-shrink: 0; height: 39px; margin: 0 8px; border-radius: 17px; color: #fff; font-weight: 900; font-size: 17px; letter-spacing: 0.06em; text-transform: uppercase; display: flex; align-items: center; justify-content: center; position: relative; }
+  .abtn .ring { position: absolute; inset: 0; border-radius: inherit; }
+  .aov { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 20; }
+  .callout { width: 422px; height: 195px; background: #fff; border: 4px solid; border-radius: 32px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .rot { position: absolute; left: 50%; top: 50%; width: 464px; height: 1004px; margin: -502px 0 0 -232px; transform: rotate(-90deg); background: #3c3c3c; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; text-align: center; padding: 40px; z-index: 30; }
+  .rot .ic { font-size: 150px; line-height: 1; }
+  .rot .t1 { font-size: 46px; font-weight: 900; color: #fff; }
+  .rot .t2 { font-size: 32px; font-weight: 700; color: #c0c0c0; line-height: 1.5; }
+  .lbrow { display: flex; align-items: center; gap: 10px; padding: 6px 12px; background: #fff; border: 2px solid #ececec; border-radius: 14px; box-shadow: 0 2px 0 #ececec; text-align: left; }
+  .qrcard { position: absolute; left: 50%; width: 720px; height: 720px; margin-left: -360px; background: #fff; border: 8px solid #58cc02; border-radius: 56px; box-shadow: 0 18px 0 #46a302, 0 30px 80px rgba(0,0,0,0.12); padding: 70px; }
+  .qrcard svg { width: 100%; height: 100%; display: block; }
+  .finger { position: absolute; width: 150px; height: 150px; margin: -40px 0 0 -40px; font-size: 120px; line-height: 1; z-index: 20; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.25)); }
+  .tapfx { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; border: 8px solid rgba(255,255,255,0.9); z-index: 19; }
+
+  .lb-row { display: flex; align-items: center; gap: 22px; padding: 18px 26px; border-radius: 26px; background: #f7fafc; margin-top: 16px; text-align: left; }
+  .lb-pos { width: 76px; height: 76px; border-radius: 50%; color: #fff; font-size: 38px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex: none; }
+  .lb-bar { height: 22px; border-radius: 11px; background: #e5e5e5; overflow: hidden; margin-top: 8px; }
+  .lb-bar i { display: block; height: 100%; border-radius: 11px; }
+
+  .step { position: absolute; left: 90px; right: 90px; height: 190px; border-radius: 40px; background: #fff; display: flex; align-items: center; gap: 34px; padding: 0 40px; border: 5px solid; box-shadow: 0 12px 0; }
+  .step .n { width: 110px; height: 110px; border-radius: 30px; color: #fff; font-size: 64px; font-weight: 900; display: flex; align-items: center; justify-content: center; flex: none; }
+  .step .t { font-size: 50px; font-weight: 900; line-height: 1.1; }
+  .pill { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-weight: 900; border-radius: 999px; }
+  .confetti { position: absolute; width: 22px; height: 34px; border-radius: 5px; }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+// =====================================================================
+// DaubCard promo — deterministic timeline. renderAt(t) draws frame t (s).
+// Open normally for a looping preview; ?render=1 for frame capture.
+// =====================================================================
+const DURATION = 46;
+const W = 1080, H = 1920;
+const stage = document.getElementById('stage');
+
+// ---------- math ----------
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const P = (t, a, b) => clamp((t - a) / (b - a));
+const eOut = x => 1 - Math.pow(1 - x, 3);
+const eInOut = x => x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const eBack = x => { const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, x) => a + (b - a) * x;
+const rnd = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+/** opacity window: fades in over [a, a+f], out over [b-f, b] */
+const win = (t, a, b, f = 0.3) => Math.min(P(t, a, a + f), 1 - P(t, b - f, b));
+
+// ---------- dom helpers ----------
+function el(tag, cls, parent, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (html != null) e.innerHTML = html;
+  (parent || stage).appendChild(e);
+  return e;
+}
+function show(e, o) { e.style.opacity = o; e.style.visibility = o <= 0.001 ? 'hidden' : 'visible'; }
+function pop(e, t, a, dur = 0.45, base = '') {
+  const x = P(t, a, a + dur);
+  e.style.transform = `${base} scale(${x <= 0 ? 0 : eBack(x)})`;
+}
+
+// =====================================================================
+// SCENE A — bingo raiz (0 – 7.6)
+// =====================================================================
+const A = el('div', 'scene retro-bg');
+const aTitle = el('div', 'cap', A, '<h1 style="color:#5e3a17">Lembra do bingo raiz?</h1>');
+aTitle.style.top = '120px';
+
+// globe (svg, redrawn per frame)
+const globe = el('div', 'abs', A); globe.style.cssText += 'left:190px;top:300px;width:700px;height:760px;';
+const BALL_COLORS = ['#ff4b4b', '#ffc800', '#58cc02', '#1cb0f6', '#ff9600', '#ce82ff', '#ff86d0', '#2b70c9'];
+function drawGlobe(t) {
+  // stutter: spins, jams between 2.3s and 3.3s, then spins again
+  const ang = 230 * t - 230 * clamp(t - 2.3, 0, 1.0);
+  const jam = t > 2.3 && t < 3.3 ? Math.sin(t * 70) * 3 : 0;
+  const cx = 350, cy = 330, r = 270;
+  let s = `<svg width="700" height="760" viewBox="0 0 700 760">`;
+  // stand
+  s += `<path d="M230 600 L470 600 L540 740 L160 740 Z" fill="#8a5a2b" stroke="#5e3a17" stroke-width="8"/>`;
+  s += `<rect x="120" y="728" width="460" height="28" rx="10" fill="#5e3a17"/>`;
+  s += `<rect x="${cx - 14}" y="${cy + r - 10}" width="28" height="80" fill="#5e3a17"/>`;
+  // balls inside (behind wires)
+  for (let i = 0; i < 14; i++) {
+    const a = rnd(i) * Math.PI * 2 + ang * Math.PI / 180 * (0.6 + rnd(i + 9) * 0.5);
+    const rr = 60 + rnd(i + 3) * 160;
+    const bx = cx + Math.cos(a) * rr * 0.9, by = cy + 90 + Math.sin(a) * rr * 0.45 + jam;
+    s += `<circle cx="${bx}" cy="${by}" r="30" fill="${BALL_COLORS[i % 8]}" stroke="rgba(0,0,0,0.25)" stroke-width="3"/>`;
+    s += `<circle cx="${bx - 9}" cy="${by - 10}" r="8" fill="rgba(255,255,255,0.6)"/>`;
+  }
+  // cage
+  s += `<g transform="rotate(${jam} ${cx} ${cy})">`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="rgba(255,255,255,0.12)" stroke="#5e3a17" stroke-width="10"/>`;
+  for (let k = 0; k < 6; k++) {
+    const rx = Math.abs(Math.cos((ang + k * 30) * Math.PI / 180)) * r;
+    s += `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${r}" fill="none" stroke="#5e3a17" stroke-width="5" opacity="0.8"/>`;
+  }
+  s += `<ellipse cx="${cx}" cy="${cy}" rx="${r}" ry="${r * 0.28}" fill="none" stroke="#5e3a17" stroke-width="5" opacity="0.7"/>`;
+  // crank
+  const ca = ang * Math.PI / 180;
+  const hx = cx + r + 40 + Math.cos(ca) * 60, hy = cy + Math.sin(ca) * 60;
+  s += `<line x1="${cx + r}" y1="${cy}" x2="${cx + r + 40}" y2="${cy}" stroke="#5e3a17" stroke-width="16" stroke-linecap="round"/>`;
+  s += `<line x1="${cx + r + 40}" y1="${cy}" x2="${hx}" y2="${hy}" stroke="#5e3a17" stroke-width="14" stroke-linecap="round"/>`;
+  s += `<circle cx="${hx}" cy="${hy}" r="20" fill="#c0392b" stroke="#5e3a17" stroke-width="6"/>`;
+  s += `</g></svg>`;
+  globe.innerHTML = s;
+}
+
+// escaping ball "37"
+const runaway = el('div', 'abs', A, '<div style="width:110px;height:110px;border-radius:50%;background:#ffc800;border:6px solid rgba(0,0,0,0.25);display:flex;align-items:center;justify-content:center;font-size:52px;font-weight:900;color:#5e3a17">37</div>');
+
+// paper card with beans
+const paper = el('div', 'papercard', A);
+el('div', 'hdr', paper, '<span>B</span><span>I</span><span>N</span><span>G</span><span>O</span>');
+const pgrid = el('div', 'grid', paper);
+const PAPER_NUMS = [7, 19, 33, 48, 61, 2, 24, 41, 52, 70, 11, 28, '★', 55, 66, 4, 17, 38, 47, 63, 13, 22, 35, 59, 72];
+PAPER_NUMS.forEach(n => el('div', '', pgrid, String(n)));
+const BEAN_CELLS = [0, 6, 12, 8, 18, 21, 14, 3];
+const beans = BEAN_CELLS.map((c, i) => { const b = el('div', 'bean', A); b.dataset.c = c; return b; });
+
+const aCap = el('div', 'bubble', A); aCap.style.cssText += 'left:50%;top:1010px;font-size:48px;';
+const shouts = [
+  ['BINGO!!', 80, 1230, -6, 5.5],
+  ['Eu gritei antes! 😤', 380, 1420, 4, 5.9],
+  ['Era 47, não 37! 🤨', 120, 1610, -3, 6.3],
+].map(([txt, x, y, rot, at]) => { const b = el('div', 'bubble tail', A, txt); b.style.left = x + 'px'; b.style.top = y + 'px'; b.dataset.rot = rot; b.dataset.at = at; return b; });
+
+function renderA(t) {
+  show(A, 1 - P(t, 7.4, 7.9));
+  if (t > 8) return;
+  aTitle.style.transform = `translateY(${(1 - eOut(P(t, 0.1, 0.6))) * -60}px)`;
+  show(aTitle, P(t, 0.1, 0.5));
+  drawGlobe(t);
+  show(globe, P(t, 0, 0.4));
+
+  // runaway ball pops out at 3.3 and rolls right off-screen
+  const rb = P(t, 3.3, 5.0);
+  const bx = lerp(560, 1250, eInOut(rb)), by = 380 + Math.abs(Math.sin(rb * Math.PI * 3)) * -160 * (1 - rb) + rb * 520;
+  runaway.style.left = bx + 'px'; runaway.style.top = by + 'px';
+  runaway.style.transform = `rotate(${rb * 720}deg)`;
+  show(runaway, t > 3.3 && t < 5.0 ? 1 : 0);
+
+  // paper card: slides in, tilts at 3.6 – 5.2
+  const tilt = Math.sin(P(t, 3.6, 5.2) * Math.PI) * -9;
+  paper.style.transform = `translateY(${(1 - eOut(P(t, 0.4, 1.1))) * 700}px) rotate(${tilt}deg)`;
+
+  // beans sit on cells; three of them slide off while tilting
+  beans.forEach((b, i) => {
+    const c = +b.dataset.c, row = Math.floor(c / 5), col = c % 5;
+    let x = 190 + 26 + col * 131 + 34, y = 1180 + 20 + 84 + row * 100 + 28;
+    y += (1 - eOut(P(t, 0.4, 1.1))) * 700;
+    const drops = i < 3;
+    if (drops) {
+      const d = P(t, 3.9 + i * 0.25, 5.2 + i * 0.25);
+      x -= eInOut(d) * (420 + i * 120);
+      y += d * d * 700;
+      b.style.transform = `rotate(${d * 540}deg)`;
+    } else b.style.transform = `rotate(${tilt}deg)`;
+    b.style.left = x + 'px'; b.style.top = y + 'px';
+    show(b, P(t, 1.0 + i * 0.08, 1.2 + i * 0.08));
+  });
+
+  // caption bubble text changes
+  const caps = [[1.0, 3.6, 'Globo emperrando… 😩'], [3.6, 5.4, 'Feijão rolando da cartela… 🫘'], [5.4, 7.6, 'E a briga de quem gritou primeiro 🙄']];
+  const cur = caps.find(([a, b]) => t >= a && t < b);
+  if (cur) { aCap.textContent = cur[2]; pop(aCap, t, cur[0], 0.4, 'translateX(-50%)'); show(aCap, 1); } else show(aCap, 0);
+
+  shouts.forEach(b => {
+    const at = +b.dataset.at;
+    pop(b, t, at, 0.4, `rotate(${b.dataset.rot}deg)`);
+    show(b, t >= at ? 1 : 0);
+  });
+}
+
+// =====================================================================
+// SCENE B — transição + logo (7.4 – 10.9)
+// =====================================================================
+const B = el('div', 'scene');
+const bBeans = Array.from({ length: 18 }, (_, i) => el('div', 'abs', B));
+const bQ = el('div', 'cap', B, '<h1>E se o bingo<br>evoluísse? 🤔</h1>'); bQ.style.top = '760px';
+const bLogo = el('div', 'abs', B, `
+  <div style="text-align:center">
+    <div style="font-size:190px;font-weight:900;letter-spacing:-0.02em;line-height:1"><span style="color:#58cc02">Daub</span><span style="color:#1cb0f6">Card</span></div>
+    <div style="font-size:54px;font-weight:800;color:#6b6b6b;margin-top:26px">O bingo raiz, agora no celular 📱</div>
+  </div>`);
+bLogo.style.cssText += 'left:0;right:0;top:730px;';
+
+function renderB(t) {
+  show(B, win(t, 7.4, 11.0, 0.4));
+  if (t < 7.3 || t > 11.1) return;
+  // beans burst from bottom and turn into blue/green "daubs"
+  bBeans.forEach((b, i) => {
+    const x0 = 200 + rnd(i) * 680, y0 = 1500 + rnd(i + 4) * 300;
+    const ang = rnd(i + 7) * Math.PI * 2, dist = 500 + rnd(i + 2) * 500;
+    const p = eOut(P(t, 7.5 + rnd(i + 1) * 0.3, 8.9));
+    // keep the burst out of the text band (≈ y 620–1180)
+    const yT = rnd(i + 5) < 0.5 ? 140 + rnd(i + 6) * 420 : 1240 + rnd(i + 6) * 520;
+    const x = x0 + Math.cos(ang) * dist * p * 0.6, y = lerp(y0, yT, p);
+    const morph = P(t, 7.9, 8.5);
+    const size = lerp(60, 90, morph);
+    const color = morph < 0.5 ? '#6b3a1e' : (i % 2 ? '#1cb0f6' : '#58cc02');
+    b.style.cssText = `position:absolute;left:${x}px;top:${y}px;width:${size}px;height:${lerp(42, 90, morph)}px;border-radius:50%;background:${color};box-shadow:0 6px 0 rgba(0,0,0,0.15);transform:scale(${1 - P(t, 9.6, 10.2)})`;
+  });
+  show(bQ, win(t, 8.0, 9.6, 0.3)); pop(bQ, t, 8.0, 0.5);
+  show(bLogo, P(t, 9.5, 9.8)); pop(bLogo, t, 9.5, 0.6);
+}
+
+// =====================================================================
+// landscape phone builder — mirrors HostScreen / CastScreen from app.jsx
+// (logical viewport 844×390, scaled ×1.18957 into a 1004×464 screen)
+// =====================================================================
+const PS = 1.18957, SCR_X = 38, SCR_Y = 718;           // screen origin in stage coords
+const BTN = [540, 1144];                                // big button center (stage coords)
+const ICON_INFO = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="7.5" r="1.3" fill="currentColor"/><path d="M12 11v6.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
+const ICON_EXIT = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M15 4h3.5a1.5 1.5 0 0 1 1.5 1.5v13a1.5 1.5 0 0 1-1.5 1.5H15" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M10 8l-4 4 4 4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+const chip = (bg, sh, html, extra = '') => `<div class="sc" style="background:${bg};border:2px solid ${sh};box-shadow:0 2px 0 ${sh};${extra}">${html}</div>`;
+const pbar = (border, grad) => `<div class="box" style="border-color:${border};box-shadow:0 2px 0 ${border}"><div class="fill" style="background:${grad}"></div></div><div class="pct"></div>`;
+
+function makeLPhone(parent, rotateMsg) {
+  const ph = el('div', 'lphone', parent);
+  const sc = el('div', 'lscreen', ph);
+  el('div', 'island', sc);
+  const app = el('div', 'app', sc);
+  const inner = el('div', 'app-in', app);
+  const rot = rotateMsg ? el('div', 'rot', sc, `<div class="ic">📱</div><div class="t1">Vire o celular</div><div class="t2">${rotateMsg}</div>`) : null;
+  return { ph, app, inner, rot };
+}
+function setPB(pb, p, col) {
+  pb.querySelector('.fill').style.width = p * 100 + '%';
+  const s = pb.querySelector('.pct');
+  s.textContent = String(Math.round(p * 100)).padStart(2, '0') + '%';
+  s.style.left = p * 100 + '%';
+  s.style.transform = `translateY(-50%) translateX(${p >= 0.7 ? 'calc(-100% - 8px)' : '6px'})`;
+  s.style.color = p >= 0.7 ? '#fff' : col;
+}
+const CELL = {
+  idle:    ['#fafafa', '#3c3c3c', '2px solid #ececec', '0 2px 0 #ececec'],
+  called:  ['#ffc800', '#7a5a00', '2px solid #e0a800', '0 3px 0 #c79100'],
+  latest:  ['#58cc02', '#fff', '2px solid #46a302', '0 4px 0 #46a302, 0 0 0 4px rgba(88,204,2,0.18)'],
+  preview: ['#1cb0f6', '#fff', '2px solid #0d8fcc', '0 3px 0 #0d8fcc, 0 0 0 4px rgba(28,176,246,0.22)'],
+  daubed:  ['#1cb0f6', '#fff', '2px solid #0d8fcc', '0 3px 0 #0d8fcc'],
+  clatest: ['#e7f8d4', '#46a302', '2px solid #58cc02', '0 3px 0 #58cc02, 0 0 0 3px rgba(88,204,2,0.2)'],
+  cdash:   ['#fff', '#3c3c3c', '2px dashed #58cc02', '0 2px 0 #e5e5e5'],
+  free:    ['#ff9600', '#fff', '2px solid #cc7700', '0 2px 0 #cc7700'],
+};
+function cellStyle(c, st, scale = 1) {
+  const s = CELL[st];
+  c.style.background = s[0]; c.style.color = s[1]; c.style.border = s[2]; c.style.boxShadow = s[3];
+  c.style.transform = scale === 1 ? '' : `scale(${scale})`;
+}
+const BTNC = { green: ['#58cc02', '#46a302', '88,204,2'], blue: ['#1cb0f6', '#0d8fcc', '28,176,246'], disabled: ['#cfd2d6', '#b3b6ba', ''] };
+function btnStyle(b, label, mode, t, pulse, presses) {
+  const [bg, sh, rgb] = BTNC[mode];
+  b.querySelector('span').textContent = label;
+  const pressed = presses.some(p => t >= p && t < p + 0.14);
+  b.style.background = bg;
+  b.style.boxShadow = mode === 'disabled' ? `0 2px 0 ${sh}` : pressed ? `0 1px 0 ${sh}` : `0 5px 0 ${sh}`;
+  b.style.transform = pressed && mode !== 'disabled' ? 'translateY(4px)' : '';
+  const ph = (t / 1.8) % 1;
+  b.querySelector('.ring').style.boxShadow = pulse && rgb ? `0 0 0 ${ph * 10}px rgba(${rgb},${(1 - ph) * 0.45})` : 'none';
+}
+const calloutScale = (t, a) => { const x = P(t, a, a + 0.55); return lerp(0.4, 1, eBack(x)); };
+
+// =====================================================================
+// SCENE C — host: celular vira o globo (10.8 – 18.6)
+// =====================================================================
+const C = el('div', 'scene');
+const cCap = el('div', 'cap', C, '<h1>Um celular vira<br>o globo 🎙️</h1><p>Sem manivela. Sem emperrar.</p>'); cCap.style.top = '70px';
+const cP = makeLPhone(C, 'A tela do host funciona melhor na horizontal.');
+const cHdr = el('div', 'ahdr', cP.inner); cHdr.style.gridTemplateColumns = 'repeat(12, 1fr)';
+el('div', 'wm', cHdr, '<div>DaubCard</div><div>Lia</div>').style.gridColumn = 'span 2';
+const cPB = el('div', 'pb', cHdr, pbar('#46a302', 'linear-gradient(90deg,#58cc02 0%,#89e219 100%)')); cPB.style.gridColumn = 'span 5';
+cHdr.insertAdjacentHTML('beforeend', chip('#58cc02', '#46a302', '<span class="n1"></span>') + chip('#ff4b4b', '#d63030', '<span class="n2"></span>') + chip('#ff9600', '#cc7700', '42') + chip('#6b6b6b', '#555555', ICON_INFO) + chip('#6b6b6b', '#555555', ICON_EXIT));
+const cN1 = cHdr.querySelector('.n1'), cN2 = cHdr.querySelector('.n2');
+const hGrid = el('div', 'agrid', cP.inner); hGrid.style.gridTemplateColumns = 'repeat(12, 1fr)'; hGrid.style.gridTemplateRows = 'repeat(6, minmax(0, 1fr))';
+const hostCells = Array.from({ length: 72 }, (_, i) => { const c = el('div', 'hc', hGrid, String(i + 1).padStart(2, '0')); c.style.fontSize = '13px'; return c; });
+const drawBtn = el('div', 'abtn', cP.inner, '<div class="ring"></div><span></span>');
+const hCall = el('div', 'aov', cP.app, `<div class="callout" style="border-color:#58cc02;box-shadow:0 10px 0 #46a302,0 20px 60px rgba(0,0,0,0.18)"><div class="num" style="font-size:128px;font-weight:900;color:#58cc02;line-height:1;letter-spacing:-0.04em"></div><div class="msg" style="font-size:13px;font-weight:800;white-space:nowrap"></div></div>`);
+const HOST_PRE = [5, 18, 23, 41, 66, 9];
+const DRAWS = [ // tap, land, callout until, number, phrase
+  { tap: 12.6, land: 14.3, until: 15.8, n: 37, msg: 'Lá vai!' },
+  { tap: 16.1, land: 17.4, until: 18.5, n: 12, msg: 'Bola quente chegando.' },
+];
+const HOST_TAPS = DRAWS.map(d => d.tap);
+function rollingN(t, d, drawn) { // deterministic hopping preview, slowing down
+  const x = P(t, d.tap, d.land), k = Math.floor(26 * (1 - Math.pow(1 - x, 2)));
+  let n = ((k * 29 + d.n * 7) % 72) + 1;
+  while (drawn.includes(n)) n = n % 72 + 1;
+  return n;
+}
+const hintAngle = (t) => { const x = ((t - 10.9) / 1.0) % 1; return x < 0.3 ? 90 * eInOut(x / 0.3) : x < 0.6 ? 90 : x < 0.8 ? 90 * (1 - eInOut((x - 0.6) / 0.2)) : 0; };
+
+function renderC(t) {
+  show(C, win(t, 10.8, 18.8, 0.35));
+  if (t < 10.7 || t > 18.9) return;
+  show(cCap, P(t, 11.0, 11.4)); pop(cCap, t, 11.0, 0.5);
+  // phone arrives upright showing the real "Vire o celular" prompt, then turns sideways
+  const ty = (1 - eOut(P(t, 10.8, 11.5))) * 1300, ang = 90 * (1 - eInOut(P(t, 11.5, 12.2)));
+  cP.ph.style.transform = `translateY(${ty}px) rotate(${ang}deg)`;
+  show(cP.rot, 1 - P(t, 11.65, 11.95));
+  cP.rot.querySelector('.ic').style.transform = `rotate(${hintAngle(t)}deg)`;
+
+  const drawn = [...HOST_PRE];
+  DRAWS.forEach(d => { if (t >= d.land) drawn.push(d.n); });
+  const rollingNow = DRAWS.find(d => t >= d.tap && t < d.land);
+  const latest = drawn[drawn.length - 1];
+  const preview = rollingNow ? rollingN(t, rollingNow, drawn) : null;
+  hostCells.forEach((c, i) => {
+    const n = i + 1, d = DRAWS.find(d => d.n === n);
+    if (n === preview) cellStyle(c, 'preview', 1.08);
+    else if (n === latest && !rollingNow) cellStyle(c, 'latest', d ? lerp(0.6, 1.06, eBack(P(t, d.land, d.land + 0.4))) : 1.06);
+    else if (drawn.includes(n)) cellStyle(c, 'called');
+    else cellStyle(c, 'idle');
+  });
+  cN1.textContent = String(drawn.length).padStart(2, '0'); cN2.textContent = String(72 - drawn.length).padStart(2, '0');
+  setPB(cPB, drawn.length / 72, '#46a302');
+  btnStyle(drawBtn, rollingNow ? 'Sorteando...' : 'Sortear', rollingNow ? 'blue' : 'green', t, !rollingNow, HOST_TAPS);
+
+  const call = DRAWS.find(d => t >= d.land && t < d.until);
+  if (call) {
+    show(hCall, win(t, call.land, call.until, 0.15));
+    hCall.querySelector('.num').textContent = String(call.n).padStart(2, '0');
+    hCall.querySelector('.msg').textContent = `"${call.msg}"`;
+    hCall.firstElementChild.style.transform = `scale(${calloutScale(t, call.land)})`;
+  } else show(hCall, 0);
+}
+
+// =====================================================================
+// SCENE D/E — guest: cartela, MARCAR, LINE!, BINGO!, ranking (18.6 – 32.3)
+// =====================================================================
+const D = el('div', 'scene');
+const dCap1 = el('div', 'cap', D, '<h1>Cada um com a<br>sua cartela 🎟️</h1><p>No próprio celular. Sem papel.</p>');
+const dCap2 = el('div', 'cap', D, '<h1>Tocou em MARCAR,<br>tá marcado ✅</h1><p>Zero feijão. Zero discussão.</p>');
+const dCap3 = el('div', 'cap', D, '<h1>LINE, BINGO e<br>ranking na hora 🏆</h1><p>O app viu primeiro. 😎</p>');
+[dCap1, dCap2, dCap3].forEach(c => c.style.top = '70px');
+const dP = makeLPhone(D, null);
+const dHdr = el('div', 'ahdr', dP.inner); dHdr.style.gridTemplateColumns = 'repeat(5, 1fr)';
+el('div', 'wm', dHdr, '<div>DaubCard</div><div>Ana</div>');
+const dPB = el('div', 'pb', dHdr, pbar('#0d8fcc', 'linear-gradient(90deg,#1cb0f6 0%,#5bc8ff 100%)')); dPB.style.gridColumn = 'span 2';
+dHdr.insertAdjacentHTML('beforeend',
+  `<div style="display:flex;gap:6px">${chip('#1cb0f6', '#0d8fcc', '<span class="n1"></span>', 'flex:1')}${chip('#ff9600', '#cc7700', '42', 'flex:1')}</div>` +
+  `<div style="display:flex;gap:6px">${chip('#6b6b6b', '#555555', ICON_INFO, 'flex:1')}${chip('#6b6b6b', '#555555', ICON_EXIT, 'flex:1')}</div>`);
+const dN1 = dHdr.querySelector('.n1');
+const card = el('div', 'agrid', dP.inner); card.style.gridTemplateColumns = 'repeat(5, 1fr)'; card.style.gridTemplateRows = 'repeat(5, 1fr)';
+const CARD = [44, 24, 47, 70, 29, 10, 19, 71, 61, 35, 9, 37, 'FREE', 12, 21, 16, 65, 54, 38, 3, 22, 36, 5, 60, 46];
+const cardCells = CARD.map(v => { const c = el('div', 'hc', card, v === 'FREE' ? '' : String(v).padStart(2, '0')); c.style.fontSize = '22px'; return c; });
+const markBtn = el('div', 'abtn', dP.inner, '<div class="ring"></div><span></span>');
+
+// called + daubed schedule (cell index → [called at, daubed at])
+const SCHED = {};
+[[11, 19.4], [13, 20.0], [22, 20.6]].forEach(([c, at]) => SCHED[c] = [at, 21.4]);           // 37, 12, 5 → first MARCAR tap
+const FAST = [0, 7, 19, 10, 3, 16, 14, 24, 1];                                                // then rapid-fire, finishing row 3 (10,11,FREE,13,14)
+FAST.forEach((c, i) => { const at = 22.4 + i * 0.32; SCHED[c] = [at, at + 0.22]; });
+const LINE_AT = 22.4 + FAST.indexOf(14) * 0.32 + 0.3;                                         // when row 3 completes
+const REST = CARD.map((_, i) => i).filter(i => i !== 12 && !(i in SCHED));
+REST.forEach((c, i) => { const at = 25.9 + i * 0.02; SCHED[c] = [at, 26.15 + i * 0.05]; });  // last numbers called, one MARCAR daubs them all
+const BINGO_AT = 26.15 + REST.length * 0.05 + 0.15;
+const CAST_TAPS = [21.35, ...FAST.map((_, i) => 22.62 + i * 0.32), 26.15];
+
+const lineOv = el('div', 'aov', dP.app, `<div class="callout" style="border-color:#1cb0f6;box-shadow:0 10px 0 #0d8fcc,0 20px 60px rgba(0,0,0,0.18);gap:4px"><div style="font-size:84px;font-weight:900;color:#1cb0f6;letter-spacing:-0.04em;line-height:1">LINE!</div><div style="font-size:24px;font-weight:900">Ana conseguiu!</div></div>`);
+const winOv = el('div', 'aov', dP.app, `<div style="background:#fff;border:4px solid #58cc02;border-radius:32px;box-shadow:0 12px 0 #46a302,0 24px 64px rgba(0,0,0,0.22);padding:40px 32px 28px;text-align:center;width:360px;position:relative">
+  <div style="position:absolute;top:16px;right:20px;font-size:20px;font-weight:900;color:#6b6b6b">✕</div>
+  <div style="font-size:64px;line-height:1.2;margin-bottom:8px">🏆</div>
+  <div style="font-size:36px;font-weight:900;color:#58cc02;letter-spacing:-0.02em;line-height:1">BINGO!</div>
+  <div style="font-size:18px;font-weight:800;margin:10px 0 22px">Ana conseguiu!</div>
+  <div class="seebtn" style="height:47px;border-radius:12px;background:#58cc02;box-shadow:0 5px 0 #46a302;color:#fff;font-size:17px;font-weight:900;letter-spacing:0.06em;text-transform:uppercase;display:flex;align-items:center;justify-content:center">Ver resultados</div></div>`);
+winOv.style.background = 'rgba(31,41,55,0.6)'; winOv.style.backdropFilter = 'blur(8px)';
+const seeBtn = winOv.querySelector('.seebtn');
+const LB = [['Ana', '🦉', 24, '#ffc800', true], ['Bia', '🐨', 21, '#afafaf'], ['Caio', '🦊', 19, '#cd7f32'], ['Lia', '🐼', 15, '#6b6b6b']];
+const TOTAL_CALLED = 38;
+const lbOv = el('div', 'aov', dP.app, `<div style="width:420px;background:#fff;border:3px solid #ff9600;border-radius:24px;box-shadow:0 12px 0 #cc7700,0 24px 64px rgba(0,0,0,0.18);text-align:center;position:relative;overflow:hidden">
+  <div style="position:absolute;top:12px;right:12px;width:32px;height:32px;background:#fff3e0;border-radius:12px;font-size:16px;font-weight:900;color:#ff9600;display:flex;align-items:center;justify-content:center">✕</div>
+  <div style="padding:16px 28px 6px"><div style="font-size:11px;font-weight:800;color:#6b6b6b;letter-spacing:0.18em;margin-bottom:2px">SALA 42</div><div style="font-size:22px;font-weight:900">Ranking</div></div>
+  <div style="padding:8px 18px 14px;display:flex;flex-direction:column;gap:6px;border-top:2px solid #f3f3f3">
+  ${LB.map(([n, a, h, c, b], i) => `<div class="lbrow"><div style="width:26px;text-align:center;font-size:15px;font-weight:900;color:${c}">#${i + 1}</div>
+    <div style="width:34px;height:34px;background:${c}22;border:2px solid ${c};border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none">${a}</div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px"><div style="display:flex;align-items:center;gap:6px"><span style="font-size:15px;font-weight:900">${n}</span>${i === 0 ? '<span style="font-size:13px">👑</span>' : ''}${b ? '<span style="font-size:9px;font-weight:900;letter-spacing:0.14em;padding:2px 6px;border-radius:6px;background:#58cc02;color:#fff">BINGO!</span>' : ''}</div>
+      <div style="height:6px;background:#ececec;border-radius:999px;overflow:hidden"><i style="display:block;height:100%;width:0;border-radius:999px;background:${c}" data-w="${h / TOTAL_CALLED * 100}"></i></div></div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;min-width:48px"><span style="font-size:20px;font-weight:900;line-height:1">${h}</span><span style="font-size:10px;font-weight:800;color:#6b6b6b;letter-spacing:0.1em;margin-top:2px">ACERTOS</span></div></div>`).join('')}
+  </div></div>`);
+lbOv.style.background = 'rgba(31,41,55,0.55)'; lbOv.style.backdropFilter = 'blur(6px)';
+const lbBars = [...lbOv.querySelectorAll('i[data-w]')];
+const confetti = Array.from({ length: 70 }, (_, i) => { const c = el('div', 'confetti', D); c.style.background = ['#58cc02', '#1cb0f6', '#ff9600', '#ffc800', '#ff4b4b', '#ce82ff'][i % 6]; return c; });
+const SEE_AT = 28.6;
+
+function renderD(t) {
+  show(D, win(t, 18.6, 32.4, 0.35));
+  if (t < 18.5 || t > 32.5) return;
+  dP.ph.style.transform = `translateY(${(1 - eOut(P(t, 18.6, 19.3))) * 1300}px)`;
+  show(dCap1, win(t, 18.8, 22.3, 0.3)); pop(dCap1, t, 18.8, 0.5);
+  show(dCap2, win(t, 22.3, 26.6, 0.3)); pop(dCap2, t, 22.3, 0.5);
+  show(dCap3, win(t, 26.6, 32.4, 0.3)); pop(dCap3, t, 26.6, 0.5);
+
+  let daubed = 0, pending = false, latestI = -1, latestAt = -1;
+  Object.entries(SCHED).forEach(([i, s]) => { if (t >= s[0] && s[0] > latestAt) { latestAt = s[0]; latestI = +i; } });
+  cardCells.forEach((c, i) => {
+    if (i === 12) return;
+    const s = SCHED[i], isD = s && t >= s[1], isC = s && t >= s[0];
+    if (isD) { daubed++; cellStyle(c, 'daubed', lerp(0.7, 1, eBack(P(t, s[1], s[1] + 0.3)))); }
+    else if (isC) { pending = true; cellStyle(c, i === latestI ? 'clatest' : 'cdash', lerp(0.8, 1, eBack(P(t, s[0], s[0] + 0.3)))); }
+    else cellStyle(c, 'idle');
+  });
+  const rank = daubed < 3 ? 4 : daubed < 9 ? 3 : daubed < 14 ? 2 : 1;
+  cellStyle(cardCells[12], 'free');
+  cardCells[12].innerHTML = `<span style="font-size:22px;letter-spacing:-0.02em">${rank}<sup style="font-size:0.5em;vertical-align:super">°</sup></span>`;
+  const prog = daubed / 24;
+  setPB(dPB, prog, '#0d8fcc'); dN1.textContent = String(daubed).padStart(2, '0');
+
+  const won = t >= BINGO_AT;
+  const active = pending && !won;
+  btnStyle(markBtn, won ? 'Ganhou' : 'Marcar', active ? 'blue' : 'disabled', t, active, CAST_TAPS);
+
+  show(lineOv, win(t, LINE_AT, LINE_AT + 1.4, 0.15)); lineOv.firstElementChild.style.transform = `scale(${calloutScale(t, LINE_AT)})`;
+  show(winOv, win(t, BINGO_AT, SEE_AT + 0.3, 0.15)); pop(winOv.firstElementChild, t, BINGO_AT, 0.4);
+  const seeP = t >= SEE_AT && t < SEE_AT + 0.14;
+  seeBtn.style.transform = seeP ? 'translateY(4px)' : ''; seeBtn.style.boxShadow = seeP ? '0 1px 0 #46a302' : '0 5px 0 #46a302';
+  show(lbOv, win(t, SEE_AT + 0.3, 32.4, 0.2)); pop(lbOv.firstElementChild, t, SEE_AT + 0.3, 0.4);
+  lbBars.forEach((b, i) => b.style.width = (+b.dataset.w * eOut(P(t, 29.2 + i * 0.15, 30.1 + i * 0.15))) + '%');
+
+  confetti.forEach((c, i) => {
+    const t0 = BINGO_AT + rnd(i) * 0.5, p = (t - t0) / 2.6;
+    if (p < 0 || p > 1 || t > 29.2) { show(c, 0); return; }
+    show(c, 1 - P(p, 0.8, 1));
+    c.style.left = (rnd(i + 3) * W + Math.sin(p * 9 + i) * 40) + 'px';
+    c.style.top = (-60 + p * (H + 120)) + 'px';
+    c.style.transform = `rotate(${p * 720 * (rnd(i + 8) > 0.5 ? 1 : -1)}deg)`;
+  });
+}
+
+// =====================================================================
+// finger (shared by C and D)
+// =====================================================================
+const finger = el('div', 'finger', stage, '👆');
+const tapfx = el('div', 'tapfx', stage);
+const SEE_BTN = [540, 1069];
+function renderFinger(t) {
+  // [time, x, y] keyframes in stage coords; taps where flagged
+  const H0 = [600, BTN[1] + 50];
+  const keys = [
+    [12.0, 900, 2050], [12.6, ...BTN, 'tap'], [13.3, 860, 1400], [15.6, 860, 1400], [16.1, ...BTN, 'tap'], [17.0, 900, 2050],
+    [20.8, 900, 2050], [21.35, ...BTN, 'tap'], [22.2, ...H0], [25.6, ...H0], [26.15, ...BTN, 'tap'], [26.7, 760, 1350],
+    [28.0, 760, 1350], [SEE_AT, ...SEE_BTN, 'tap'], [29.3, 950, 2100],
+  ];
+  let x = 900, y = 2100, o = 0;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const [a, x1, y1] = keys[i], [b, x2, y2] = keys[i + 1];
+    if (t >= a && t <= b) { const p = eInOut(P(t, a, b)); x = lerp(x1, x2, p); y = lerp(y1, y2, p); o = 1; }
+  }
+  // quick taps during the rapid-fire daubs (touch lands on each daub)
+  if (t > 22.3 && t < 25.6) { const ph = ((t - 22.3) / 0.32) % 1; y -= Math.sin(ph * Math.PI) * 50; }
+  finger.style.left = x + 'px'; finger.style.top = y + 'px'; show(finger, o);
+  const tap = keys.find(k => k[3] === 'tap' && t >= k[0] && t < k[0] + 0.4);
+  if (tap) { const p = P(t, tap[0], tap[0] + 0.4); tapfx.style.left = tap[1] + 'px'; tapfx.style.top = tap[2] + 'px'; tapfx.style.transform = `scale(${1 + p * 3})`; show(tapfx, 1 - p); }
+  else show(tapfx, 0);
+}
+
+// =====================================================================
+// SCENE F — CTA (32.2 – 40)
+// =====================================================================
+const F = el('div', 'scene');
+const fTitle = el('div', 'cap', F, '<h1 style="font-size:120px">Bora jogar? 🎉</h1>'); fTitle.style.top = '170px';
+const STEPS = [['1', 'Crie uma sala', '#58cc02', '#46a302'], ['2', 'Mande o código<br>de 2 dígitos', '#ff9600', '#cc7700'], ['3', 'Cada um joga<br>no seu celular', '#1cb0f6', '#0d8fcc']];
+const steps = STEPS.map(([n, txt, c, d], i) => { const s = el('div', 'step', F, `<div class="n" style="background:${c};box-shadow:0 8px 0 ${d}">${n}</div><div class="t">${txt}</div>`); s.style.borderColor = c; s.style.color = d; s.querySelector('.t').style.color = '#3c3c3c'; s.style.top = (470 + i * 240) + 'px'; return s; });
+const url = el('div', 'pill', F, 'n2t-daubcard.web.app'); url.style.cssText += 'top:1280px;font-size:72px;color:#fff;background:#58cc02;padding:34px 60px;box-shadow:0 14px 0 #46a302;';
+const tags = el('div', 'pill', F, 'Grátis · Sem instalar · PT · EN · ES'); tags.style.cssText += 'top:1490px;font-size:44px;color:#6b6b6b;';
+const brand = el('div', 'abs', F, '<div style="text-align:center"><div style="font-size:96px;font-weight:900;line-height:1"><span style="color:#58cc02">Daub</span><span style="color:#1cb0f6">Card</span></div><div style="font-size:36px;font-weight:900;color:#afafaf;letter-spacing:0.14em;margin-top:14px">POR N2T CONSULTANCY</div></div>');
+brand.style.cssText += 'left:0;right:0;top:1640px;';
+
+function renderF(t) {
+  show(F, P(t, 32.2, 32.6));
+  if (t < 32.1) return;
+  show(fTitle, P(t, 32.4, 32.7)); pop(fTitle, t, 32.4, 0.5);
+  steps.forEach((s, i) => { const a = 33.1 + i * 0.7; show(s, P(t, a, a + 0.2)); s.style.transform = `translateX(${(1 - eOut(P(t, a, a + 0.5))) * -900}px)`; });
+  show(url, P(t, 35.4, 35.6)); pop(url, t, 35.4, 0.5, 'translateX(-50%)');
+  if (t > 36) url.style.transform = `translateX(-50%) scale(${1 + Math.sin((t - 36) * 4) * 0.025})`;
+  show(tags, P(t, 36.2, 36.6));
+  show(brand, P(t, 36.8, 37.2)); pop(brand, t, 36.8, 0.5);
+}
+
+// =====================================================================
+// SCENE G — QR code (40 – 46)
+// =====================================================================
+const QR_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges"><path stroke="#3c3c3c" d="M0 0.5h7m6 0h3m2 0h3m1 0h7M0 1.5h1m5 0h1m5 0h5m3 0h1m1 0h1m5 0h1M0 2.5h1m1 0h3m1 0h1m1 0h2m3 0h1m1 0h1m3 0h2m1 0h1m1 0h3m1 0h1M0 3.5h1m1 0h3m1 0h1m1 0h1m1 0h3m1 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1M0 4.5h1m1 0h3m1 0h1m1 0h1m6 0h2m1 0h3m1 0h1m1 0h3m1 0h1M0 5.5h1m5 0h1m1 0h1m2 0h2m4 0h2m3 0h1m5 0h1M0 6.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M8 7.5h3m3 0h1m1 0h1m1 0h3M0 8.5h1m1 0h5m3 0h3m3 0h4m2 0h5M2 9.5h2m5 0h1m3 0h3m1 0h3m1 0h4m3 0h1M0 10.5h2m1 0h1m1 0h3m1 0h1m1 0h7m5 0h2M3 11.5h1m1 0h1m1 0h5m1 0h1m1 0h1m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1M0 12.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m1 0h1m7 0h2M1 13.5h1m1 0h2m2 0h2m3 0h1m2 0h2m1 0h5m1 0h1m3 0h1M0 14.5h5m1 0h1m1 0h3m7 0h1m2 0h1m2 0h3M0 15.5h1m3 0h1m2 0h3m4 0h1m1 0h1m2 0h1m3 0h2m2 0h1M2 16.5h5m1 0h1m1 0h3m3 0h2m2 0h1m2 0h1m1 0h2M0 17.5h1m1 0h1m4 0h1m1 0h1m1 0h5m3 0h2m1 0h3m1 0h1m1 0h1M0 18.5h1m1 0h6m2 0h7m1 0h1m1 0h1m5 0h1M0 19.5h1m2 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m2 0h1m5 0h1m2 0h1M0 20.5h1m2 0h1m1 0h2m1 0h5m1 0h2m1 0h1m2 0h5m1 0h3M8 21.5h1m1 0h1m4 0h2m3 0h1m3 0h5M0 22.5h7m2 0h1m2 0h1m5 0h3m1 0h1m1 0h3M0 23.5h1m5 0h1m1 0h5m1 0h1m1 0h1m1 0h3m3 0h1m2 0h1M0 24.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h1m1 0h1m1 0h5m1 0h1m1 0h1M0 25.5h1m1 0h3m1 0h1m1 0h1m2 0h1m2 0h2m1 0h4m2 0h1m1 0h2M0 26.5h1m1 0h3m1 0h1m1 0h1m2 0h3m1 0h3m3 0h2m1 0h4M0 27.5h1m5 0h1m2 0h3m3 0h1m1 0h2m1 0h2m3 0h1m1 0h1M0 28.5h7m1 0h2m2 0h1m1 0h2m3 0h1m1 0h3m2 0h1"/></svg>`;
+const G = el('div', 'scene'); G.style.background = '#f7fafc'; G.style.zIndex = '15';
+const gTitle = el('div', 'cap', G, '<h1>Aponte a câmera 📷</h1><p>e jogue agora mesmo</p>'); gTitle.style.top = '150px';
+const qr = el('div', 'qrcard', G, QR_SVG); qr.style.top = '470px';
+const gUrl = el('div', 'pill', G, 'n2t-daubcard.web.app'); gUrl.style.cssText += 'top:1300px;font-size:64px;color:#fff;background:#58cc02;padding:30px 56px;box-shadow:0 12px 0 #46a302;';
+const gBrand = el('div', 'abs', G, '<div style="text-align:center"><div style="font-size:96px;font-weight:900;line-height:1"><span style="color:#58cc02">Daub</span><span style="color:#1cb0f6">Card</span></div><div style="font-size:36px;font-weight:900;color:#afafaf;letter-spacing:0.14em;margin-top:14px">POR N2T CONSULTANCY</div></div>');
+gBrand.style.cssText += 'left:0;right:0;top:1580px;';
+
+function renderG(t) {
+  show(G, P(t, 39.9, 40.3));
+  if (t < 39.8) return;
+  show(gTitle, P(t, 40.2, 40.5)); pop(gTitle, t, 40.2, 0.5);
+  show(qr, P(t, 40.5, 40.7)); pop(qr, t, 40.5, 0.6);
+  if (t > 41.2) qr.style.transform = `scale(${1 + Math.sin((t - 41.2) * 3) * 0.015})`;
+  show(gUrl, P(t, 41.1, 41.3)); pop(gUrl, t, 41.1, 0.5, 'translateX(-50%)');
+  show(gBrand, P(t, 41.6, 42.0)); pop(gBrand, t, 41.6, 0.5);
+}
+// =====================================================================
+function renderAt(t) {
+  stage.style.background = t < 7.6 ? '#f4e4c1' : '#f7fafc';
+  renderA(t); renderB(t); renderC(t); renderD(t); renderF(t); renderG(t); renderFinger(t);
+}
+window.renderAt = renderAt;
+window.DURATION = DURATION;
+
+const params = new URLSearchParams(location.search);
+if (!params.has('render')) {
+  const fit = () => { const s = Math.min(innerWidth / W, innerHeight / H); stage.style.transform = `translate(${(innerWidth - W * s) / 2}px, ${(innerHeight - H * s) / 2}px) scale(${s})`; };
+  addEventListener('resize', fit); fit();
+  const t0 = performance.now() - (parseFloat(params.get('t')) || 0) * 1000;
+  const loop = (now) => { renderAt(((now - t0) / 1000) % DURATION); requestAnimationFrame(loop); };
+  document.fonts.ready.then(() => requestAnimationFrame(loop));
+} else {
+  renderAt(0);
+}
+</script>
+</body>
+</html>

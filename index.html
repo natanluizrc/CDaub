@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
@@ -7,15 +7,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202612241019" />
+  <link rel="stylesheet" href="styles.css?v=202612241423" />
 </head>
 <body>
   <div id="root"></div>
 
   <!-- ─── Firebase SDK (compat) ───────────────────────────── -->
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js" integrity="sha384-ajMUFBUFMCyjh8uxJg6bkGcKe9RTolyjwbxB3yES0QQMenP3Oztj/W9vA2SJPcIh" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js" integrity="sha384-xD1t9dGSVKobUztxDkv6xUI0H4AnFz0NxwlgDJJ7FDlblG9xxr1Z9iauCZuJYj6p" crossorigin="anonymous"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js" integrity="sha384-XMIl1b2Ez9tKAM0R5q67/iLdfnlLBl9kfo40X5WMtCPb+3OLplrjnOxZTYCg1SKY" crossorigin="anonymous"></script>
 
   <!-- ─── Configuração do seu projeto Firebase ──────────────
        1. Acesse console.firebase.google.com
@@ -36,27 +36,26 @@
   </script>
   <!-- ──────────────────────────────────────────────────────── -->
 
-  <script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" integrity="sha384-DGyLxAyjq0f9SPpVevD6IgztCFlnMF6oW/XQGmfe+IsZ8TqEiDrcHkMLKI6fiB/Z" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
-  <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js" integrity="sha384-32KMvAMS4DUBcQtHG6fzADguo/tpN1Nh6BAJa2QqZc6/i0K+YPQE+bWiqBRAWuFs" crossorigin="anonymous"></script>
   <script>
+    // Fatal error screen — built with textContent so error text can never inject HTML.
+    function showFatal(title, lines) {
+      var box = document.createElement('div');
+      box.style.cssText = 'background:#0e0420;color:#fca5a5;padding:40px;font-family:monospace;min-height:100vh';
+      var h = document.createElement('h2'); h.style.color = '#f5edff'; h.textContent = title; box.appendChild(h);
+      lines.forEach(function (l) { if (!l) return; var p = document.createElement('pre'); p.style.cssText = 'color:#c084fc;white-space:pre-wrap'; p.textContent = l; box.appendChild(p); });
+      var root = document.getElementById('root'); root.replaceChildren(box);
+    }
     window.onerror = function(msg, src, line, col, err) {
-      document.getElementById('root').innerHTML =
-        '<div style="background:#0e0420;color:#fca5a5;padding:40px;font-family:monospace;min-height:100vh">' +
-        '<h2 style="color:#f5edff">Erro JavaScript</h2><p>' + msg + '</p>' +
-        '<p style="color:#8b7aa8">em ' + src + ' linha ' + line + '</p>' +
-        (err ? '<pre style="color:#c084fc;white-space:pre-wrap">' + err.stack + '</pre>' : '') +
-        '</div>';
+      showFatal('Erro JavaScript', [String(msg), 'em ' + src + ' linha ' + line, err && err.stack]);
     };
     window.addEventListener('unhandledrejection', function(e) {
-      document.getElementById('root').innerHTML =
-        '<div style="background:#0e0420;color:#fca5a5;padding:40px;font-family:monospace;min-height:100vh">' +
-        '<h2 style="color:#f5edff">Erro Firestore / Promise</h2>' +
-        '<pre style="color:#c084fc;white-space:pre-wrap">' + (e.reason ? (e.reason.message || JSON.stringify(e.reason)) : String(e)) + '</pre>' +
-        '</div>';
+      showFatal('Erro Firestore / Promise', [e.reason ? (e.reason.message || JSON.stringify(e.reason)) : String(e)]);
     });
   </script>
-  <script type="text/babel" src="app.jsx?v=202612241019"></script>
+  <script type="text/babel" src="app.jsx?v=202612241423"></script>
 </body>
 </html>

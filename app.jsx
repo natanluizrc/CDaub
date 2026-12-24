@@ -11,6 +11,9 @@ const HEARTBEAT_MS =  5 * 60 * 1000;
 const db = () => firebase.firestore();
 const sessionRef = (code) => db().collection("sessions").doc(code);
 const nameRef_fs = (name) => db().collection('names').doc(name.toLowerCase());
+// `expireAt` is for Firestore TTL (deletes abandoned names/rooms once it passes). The TTL policy needs the Blaze plan — see CLAUDE.md.
+const expireIn = (ms) => firebase.firestore.Timestamp.fromMillis(Date.now() + ms);
+const NAME_TTL_MS = 60 * 60 * 1000, ROOM_TTL_MS = 24 * 60 * 60 * 1000;
 
 async function claimName(name, uid) {
   const ref = nameRef_fs(name);
@@ -22,7 +25,7 @@ async function claimName(name, uid) {
       const expired = (now - d.lastActive) > INACTIVE_MS;
       if (!expired && d.uid !== uid) throw { code: 'name-taken' };
     }
-    tx.set(ref, { uid, name, lastActive: now });
+    tx.set(ref, { uid, name, lastActive: now, expireAt: expireIn(NAME_TTL_MS) });
   });
 }
 
@@ -33,7 +36,7 @@ function releaseName(name) {
 
 function heartbeatName(name) {
   if (!name) return;
-  nameRef_fs(name).update({ lastActive: Date.now() }).catch(() => {});
+  nameRef_fs(name).update({ lastActive: Date.now(), expireAt: expireIn(NAME_TTL_MS) }).catch(() => {});
 }
 
 function trackUser(uid) {
@@ -77,6 +80,7 @@ const TRANSLATIONS = {
     nameLabel: 'NAME',
     namePlaceholder: 'e.g. John/Mary',
     nameTooLong: 'Name must be 12 characters or less.',
+    nameInvalid: 'Invalid name. Avoid "/" and "__".',
     continue: 'Continue',
     back: '← Back',
     enterRoomCode: 'Enter the room code.',
@@ -126,9 +130,6 @@ const TRANSLATIONS = {
     joinConnectionError: 'Connection error. Please try again.',
     retry: 'Try again',
     developedBy: 'By N2T Consultancy',
-    cold: 'COLD',
-    warm: 'WARM',
-    fire: 'FIRE',
     globalNameTaken: 'This name is already in use by another player.',
     startGame: 'Start game',
     roomFullTitle: 'Room Full',
@@ -149,6 +150,7 @@ const TRANSLATIONS = {
     nameLabel: 'NOME',
     namePlaceholder: 'ex: João/Maria',
     nameTooLong: 'O nome deve ter no máximo 12 caracteres.',
+    nameInvalid: 'Nome inválido. Evite "/" e "__".',
     continue: 'Continuar',
     back: '← Voltar',
     enterRoomCode: 'Digite o código da sala.',
@@ -198,9 +200,6 @@ const TRANSLATIONS = {
     joinConnectionError: 'Erro de conexão. Tente novamente.',
     retry: 'Tentar novamente',
     developedBy: 'Por N2T Consultoria',
-    cold: 'FRIO',
-    warm: 'QUENTE',
-    fire: 'FOGO',
     globalNameTaken: 'Este nome já está sendo usado por outro jogador.',
     startGame: 'Iniciar jogo',
     roomFullTitle: 'Sala Cheia',
@@ -221,6 +220,7 @@ const TRANSLATIONS = {
     nameLabel: 'NOMBRE',
     namePlaceholder: 'ej: Juan/María',
     nameTooLong: 'El nombre debe tener 12 caracteres o menos.',
+    nameInvalid: 'Nombre inválido. Evita "/" y "__".',
     continue: 'Continuar',
     back: '← Atrás',
     enterRoomCode: 'Ingresa el código de sala.',
@@ -270,9 +270,6 @@ const TRANSLATIONS = {
     joinConnectionError: 'Error de conexión. Inténtalo de nuevo.',
     retry: 'Intentar de nuevo',
     developedBy: 'Por N2T Consultoría',
-    cold: 'FRÍO',
-    warm: 'CÁLIDO',
-    fire: 'FUEGO',
     globalNameTaken: 'Este nombre ya lo está usando otro jugador.',
     startGame: 'Iniciar juego',
     roomFullTitle: 'Sala Llena',
@@ -550,7 +547,10 @@ function WelcomeScreen({ onContinue, initialName, error, claiming }) {
   const trimmed = name.trim();
   const canGo = trimmed.length >= 2;
   const tooLong = trimmed.length > 12;
-  const showError = !tooLong && error;
+  // The name is also a Firestore doc id: "/" splits the path, "." / ".." and "__x__" are reserved.
+  const badChars = !tooLong && (/\//.test(trimmed) || /^\.+$/.test(trimmed) || /^__.*__$/.test(trimmed));
+  const blocked = tooLong || badChars;
+  const showError = !blocked && error;
 
   return (
     <ScreenShell>
@@ -563,13 +563,14 @@ function WelcomeScreen({ onContinue, initialName, error, claiming }) {
       <LangPicker />
       <div style={{ textAlign: 'center' }}>
         <Field label={t.nameLabel}>
-          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={t.namePlaceholder} autoFocus style={{ ...inputStyle, textAlign: 'center', borderColor: tooLong || showError ? '#ff4b4b' : undefined }} onKeyDown={(e) => e.key === 'Enter' && canGo && !tooLong && !claiming && onContinue({ name: trimmed })} />
+          <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder={t.namePlaceholder} autoFocus style={{ ...inputStyle, textAlign: 'center', borderColor: blocked || showError ? '#ff4b4b' : undefined }} onKeyDown={(e) => e.key === 'Enter' && canGo && !blocked && !claiming && onContinue({ name: trimmed })} />
         </Field>
         {tooLong && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 800, color: '#ff4b4b' }}>{t.nameTooLong}</div>}
+        {badChars && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 800, color: '#ff4b4b' }}>{t.nameInvalid}</div>}
         {showError && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 800, color: '#ff4b4b' }}>{error}</div>}
       </div>
       <div style={{ marginTop: 28 }}>
-        <BigCta disabled={!canGo || tooLong || claiming} onClick={() => canGo && !tooLong && !claiming && onContinue({ name: trimmed })}>
+        <BigCta disabled={!canGo || blocked || claiming} onClick={() => canGo && !blocked && !claiming && onContinue({ name: trimmed })}>
           {t.continue}
         </BigCta>
       </div>
@@ -684,21 +685,6 @@ function WinNotif({ name, onClose }) {
   );
 }
 
-function GameConfetti() {
-  const colors = ['#58cc02', '#ffc800', '#1cb0f6', '#ff4b4b', '#ce82ff', '#ff9600'];
-  const pieces = useMemo(() => Array.from({ length: 40 }, (_, i) => ({
-    left: Math.random() * 100, delay: Math.random() * 0.5, dur: 1.6 + Math.random() * 1.2,
-    color: colors[i % colors.length], size: 8 + Math.random() * 8, rot: Math.random() * 360,
-  })), []);
-  return (
-    <div style={{ position: 'fixed', inset: 0, pointerEvents: 'none', overflow: 'hidden', zIndex: 60 }}>
-      {pieces.map((p, i) => (
-        <div key={i} style={{ position: 'absolute', top: -20, left: `${p.left}%`, width: p.size, height: p.size * 0.5, background: p.color, borderRadius: 2, transform: `rotate(${p.rot}deg)`, animation: `confettiFall ${p.dur}s ${p.delay}s linear forwards` }} />
-      ))}
-    </div>
-  );
-}
-
 // ---------- PendingApprovalModal ----------
 
 function PendingApprovalModal({ pending, onApprove, onReject }) {
@@ -790,7 +776,7 @@ function HostScreen({ me, room, onExit }) {
           drawnRef.current = snap.data().drawn || [];
         } else if (!createdRef.current) {
           createdRef.current = true;
-          ref.set({ code: room, callerName: me.name, hostUid: me.uid || null, createdAt: Date.now(), phase: 'lobby', drawn: [], lastDrawn: null, lastDrawnAt: null, players: { [me.uid || `host_${me.name}`]: { id: me.uid || `host_${me.name}`, name: me.name, uid: me.uid || null, joinedAt: Date.now(), card: [], marked: [], bingo: false } }, winner: null })
+          ref.set({ code: room, callerName: me.name, hostUid: me.uid || null, createdAt: Date.now(), expireAt: expireIn(ROOM_TTL_MS), phase: 'lobby', drawn: [], lastDrawn: null, lastDrawnAt: null, players: { [me.uid || `host_${me.name}`]: { id: me.uid || `host_${me.name}`, name: me.name, uid: me.uid || null, joinedAt: Date.now(), card: [], marked: [], bingo: false } }, winner: null })
             .catch((err) => setFsError(err.message));
         }
       },
@@ -1368,12 +1354,6 @@ function CastScreen({ me, room, onExit }) {
   const isGameOver = !isWinner && !!session.winner;
   const daubLabel = isWinner ? t.wins : isGameOver ? t.lost : t.daub;
   const daubProgress = daubedCount / 24;
-  const tempStages = [
-    { word: t.cold,  anim: 'freePulse 2.4s ease-in-out infinite' },
-    { word: t.warm,  anim: 'freePulse 1.1s ease-in-out infinite' },
-    { word: t.fire,  anim: 'freePulse 0.38s ease-in-out infinite' },
-  ];
-  const tempStage = tempStages[daubProgress < 0.5 ? 0 : daubProgress < 0.7 ? 1 : 2];
   const allPlayers = Object.values(session.players || {});
   const leaderboard = allPlayers.filter(p => p.uid !== session?.hostUid).map(p => ({ name: p.name, hits: (p.marked || []).length, avatar: mascotFor(p.name), bingo: p.bingo })).sort((a, b) => b.hits - a.hits).map((p, i) => ({ ...p, color: i === 0 ? '#ffc800' : i === 1 ? '#afafaf' : i === 2 ? '#cd7f32' : '#6b6b6b' }));
   const myRank = Math.max(1, leaderboard.findIndex(p => p.name === me.name) + 1);

@@ -4,7 +4,7 @@
 import { test, before, after, beforeEach } from 'node:test';
 import { readFileSync } from 'node:fs';
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, collection } from 'firebase/firestore';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, collection, Timestamp } from 'firebase/firestore';
 
 let env;
 const NOW = Date.now();
@@ -18,7 +18,10 @@ before(async () => {
 });
 after(() => env.cleanup());
 
-const player = (uid, name, extra = {}) => ({ id: uid, name, uid, joinedAt: NOW, card: [1, 2, 3], marked: [], bingo: false, ...extra });
+// a real 5×5 card: 24 numbers (1–24) + FREE in the middle
+const CARD = [...Array.from({ length: 12 }, (_, i) => i + 1), 'FREE', ...Array.from({ length: 12 }, (_, i) => i + 13)];
+const ALL24 = CARD.filter(v => v !== 'FREE');
+const player = (uid, name, extra = {}) => ({ id: uid, name, uid, joinedAt: NOW, card: CARD, marked: [], bingo: false, ...extra });
 const room = (hostUid, extra = {}) => ({
   code: '42', callerName: 'Host', hostUid, createdAt: NOW, phase: 'lobby', drawn: [], lastDrawn: null, lastDrawnAt: null,
   players: { [hostUid]: player(hostUid, 'Host') }, winner: null, ...extra,
@@ -31,7 +34,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'users/alice'), { uid: 'alice', firstSeen: NOW, lastSeen: NOW, sessionCount: 1 });
     await setDoc(doc(db, 'names/alice'), { uid: 'alice', name: 'Alice', lastActive: NOW });
     await setDoc(doc(db, 'names/oldie'), { uid: 'alice', name: 'Oldie', lastActive: NOW - HOUR });
-    await setDoc(doc(db, 'sessions/42'), room('host', { players: { host: player('host', 'Host'), alice: player('alice', 'Alice') } }));
+    await setDoc(doc(db, 'sessions/42'), room('host', { phase: 'playing', drawn: [1, 2, 3, 30], players: { host: player('host', 'Host'), alice: player('alice', 'Alice') } }));
     await setDoc(doc(db, 'sessions/77'), room('host', { code: '77', createdAt: NOW - 5 * HOUR }));
   });
 });
@@ -74,6 +77,10 @@ test('names: claim own name, valid shape only', async () => {
   await assertFails(setDoc(doc(as('bob'), 'names/x'), { uid: 'bob', name: 'X', lastActive: NOW }));            // too short
   await assertFails(setDoc(doc(as('bob'), 'names/bobby'), { uid: 'bob', name: 'Bob', lastActive: NOW }));      // id ≠ name
 });
+test('names: optional expireAt (TTL) must be a timestamp', async () => {
+  await assertSucceeds(setDoc(doc(as('bob'), 'names/bob'), { uid: 'bob', name: 'Bob', lastActive: NOW, expireAt: Timestamp.fromMillis(NOW + HOUR) }));
+  await assertFails(setDoc(doc(as('carl'), 'names/carl'), { uid: 'carl', name: 'Carl', lastActive: NOW, expireAt: NOW + HOUR }));
+});
 test('names: cannot steal an active name, can take an expired one', async () => {
   await assertFails(setDoc(doc(as('bob'), 'names/alice'), { uid: 'bob', name: 'Alice', lastActive: NOW }));
   await assertSucceeds(setDoc(doc(as('bob'), 'names/oldie'), { uid: 'bob', name: 'Oldie', lastActive: NOW }));
@@ -98,15 +105,32 @@ test('sessions: guest joins with own entry only', async () => {
 test('sessions: guest cannot touch other players or game state', async () => {
   await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.alice.marked': [1, 2, 3] }));
   await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.alice': deleteField() }));
-  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { drawn: [1, 2, 3] }));
-  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { phase: 'playing' }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { drawn: [1, 2, 3, 30, 4] }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { phase: 'lobby' }));
   await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { hostUid: 'alice' }));
 });
-test('sessions: guest daubs, leaves and claims bingo once', async () => {
-  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.marked': [1] }));
-  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Alice', 'players.alice.bingo': true }));
+test('sessions: guest daubs only drawn numbers that are on the card', async () => {
+  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.marked': [1, 2] }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.marked': [1, 2, 9] }));          // 9 not drawn
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.marked': [30] }));              // drawn, not on card
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.marked': ALL24 }));             // whole card
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.card': [30, ...CARD.slice(1)] })); // swap card
+  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice': deleteField() }));         // leave
+});
+test('sessions: bingo/winner only with a full card, own name, once', async () => {
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Alice', 'players.alice.bingo': true, 'players.alice.marked': [1, 2, 3] }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.bingo': true }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Alice' }));                          // no bingo flag
+  await assertSucceeds(updateDoc(doc(as('host'), 'sessions/42'), { drawn: ALL24 }));                           // host draws everything
+  const dup = Array(24).fill(1);
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Alice', 'players.alice.bingo': true, 'players.alice.marked': dup }));   // 24 marks, not distinct
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Host', 'players.alice.bingo': true, 'players.alice.marked': ALL24 }));  // someone else's name
+  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Alice', 'players.alice.bingo': true, 'players.alice.marked': ALL24 }));
   await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Someone else' }));
-  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice': deleteField() }));
+});
+test('sessions: joining requires a real 25-cell card and no pre-marks', async () => {
+  await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.bob': player('bob', 'Bob', { card: [1, 2, 3] }) }));
+  await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.bob': player('bob', 'Bob', { marked: [9] }) }));
 });
 test('sessions: guest can request to join a started game (pending)', async () => {
   await assertSucceeds(updateDoc(doc(as('bob'), 'sessions/42'), { 'pending.bob': { uid: 'bob', name: 'Bob', card: [], requestedAt: NOW } }));

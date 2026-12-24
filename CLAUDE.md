@@ -13,7 +13,7 @@ DaubCard e RushWord são apps irmãos da N2T Consultoria e **devem permanecer id
 **Ao alterar qualquer padrão compartilhado neste app, replicar imediatamente no RushWord** (e vice-versa).
 
 Componentes e funções que devem ficar sincronizados entre os dois apps:
-`ScreenShell`, `BigCta`, `IconButton`, `BackLink`, `HomeCard`, `LangPicker`, `TwemojiFlag`, `GameConfetti`, `ExitModal`, `WelcomeScreen`, `claimName`, `releaseName`, `heartbeatName`, `trackUser`
+`ScreenShell`, `BigCta`, `IconButton`, `BackLink`, `HomeCard`, `LangPicker`, `TwemojiFlag`, `ExitModal`, `WelcomeScreen`, `claimName`, `releaseName`, `heartbeatName`, `trackUser`
 
 ---
 
@@ -27,7 +27,7 @@ Componentes e funções que devem ficar sincronizados entre os dois apps:
   - `legacy` → site `nl-daubcard` (só redireciona 301 tudo para n2t-daubcard; `public: "legacy-redirect"`)
   - O ID do projeto continua `nl-daubcard` (imutável) — é o que aparece na URL REST do Firestore no `app.jsx`
 - Twemoji v14.0.2 via CDN — renderização de bandeiras em Windows
-- Sem build step — tudo carregado via CDN
+- Sem build step — tudo carregado via CDN. React em build **production.min**; todo `<script>` de CDN tem `integrity` (SRI) + `crossorigin`. Ao trocar a versão de uma lib, recalcular o hash (`sha384`) — senão o navegador bloqueia o script
 
 ## Arquivos principais
 
@@ -35,13 +35,15 @@ Componentes e funções que devem ficar sincronizados entre os dois apps:
 - `app.jsx` — todos os componentes React + lógica Firestore
 - `styles.css` — reset + keyframes
 - `firestore.rules` — regras de leitura/escrita por coleção
+- `firestore.indexes.json` — índices (TTL de `expireAt` entra aqui quando o projeto tiver Blaze)
+- `promo/` — vídeo promo (fora do site e com `promo/out/` fora do git; ver `promo/README.md`)
 
 ## Regras de desenvolvimento
 
 - **Sem bundler** — manter tudo em `app.jsx` e `styles.css`. Não usar ES imports em `app.jsx`.
 - Firebase compat expõe global `firebase`; não usar ES module imports.
 - Novos keyframes vão em `styles.css`.
-- Ao adicionar nova coleção Firestore, lembrar de liberar em `firestore.rules` e fazer `firebase deploy --only firestore:rules`.
+- Ao adicionar nova coleção Firestore, lembrar de liberar em `firestore.rules` e fazer `firebase deploy --only firestore`.
 
 ## Ao fim de cada tarefa
 
@@ -114,7 +116,7 @@ function useLang() { return React.useContext(LangContext); }
 | Último sorteado | verde claro |
 | Chamado, não daubed | dashed verde |
 | Daubed | azul |
-| FREE (centro) | âmbar `#fff8ec` / borda `#ffc866` |
+| FREE (centro) | laranja `#ff9600` / borda `#cc7700` — mostra a posição do jogador no ranking (`1°`, `2°`…) |
 
 ### Cores do Leaderboard (por posição)
 
@@ -155,7 +157,8 @@ welcome → home → [Criar Sala] → host (HostScreen → LobbyScreen → jogo)
 ### LobbyScreen (dentro de HostScreen, `session.phase === 'lobby'`)
 - Mostra código da sala + lista de jogadores
 - Host clica **Iniciar Jogo** → `phase = 'playing'` → todos entram simultaneamente
-- **Sem aprovação individual** — guest entra direto em `players` ao submeter o código
+- **Sem aprovação individual no lobby** — guest entra direto em `players` ao submeter o código
+- Quem chega com o jogo já começado vai para `pending.{uid}` e espera o host aprovar (`PendingApprovalModal`)
 
 ### CastScreen — fluxo de entrada
 1. Transação Firestore: adiciona guest direto em `players` (sem `pending`)
@@ -189,17 +192,22 @@ Tudo exige login (Anonymous Auth). Resumo:
 - `users/{uid}` — só o dono lê/escreve; sem list/delete
 - `names/{name}` — get liberado (claimName precisa checar), sem list; só cria/renova com o próprio uid; nome ativo não pode ser tomado (só expirado > 15 min); só o dono apaga
 - `sessions/{code}` — leitura para logados (list usado em `generateUniqueRoom`); host (`hostUid`) faz tudo; guest só mexe em `players.{seuUid}`, `pending.{seuUid}` e grava `winner` uma vez (se ainda `null`); sala > 4h pode ser reassumida/apagada por outro host
+- **Anti-trapaça (guest)**: cartela com 25 casas e imutável após entrar; `marked` só pode conter números **da própria cartela e já sorteados** (`drawn`); `bingo: true` exige 24 marcações distintas; `winner` só com o **próprio nome** e `bingo` verdadeiro
+- **TTL**: `names` e `sessions` têm `expireAt` (Timestamp) — nome: +1h, renovado no heartbeat; sala: +24h. ⚠️ A política de TTL **ainda não está ativa**: exige o plano Blaze (billing). Ao ativar o Blaze, adicionar em `firestore.indexes.json` → `fieldOverrides`: `{ "collectionGroup": "names", "fieldPath": "expireAt", "ttl": true, "indexes": [] }` (e o mesmo para `sessions`) e rodar `firebase deploy --only firestore:indexes` — o Firestore passa a apagar os docs vencidos sozinho (em até ~24h)
+
+### Hosting (cabeçalhos de segurança)
+`firebase.json` envia em todas as rotas: `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy` e `Permissions-Policy`. A CSP precisa de `'unsafe-inline'`/`'unsafe-eval'` por causa do Babel no navegador. **Ao adicionar um CDN ou endpoint novo, liberar na CSP** — senão ele é bloqueado em produção (o emulador de hosting não aplica cabeçalhos; testar num canal de prévia: `firebase hosting:channel:deploy teste --only app`).
 
 Ao mudar campos/fluxos de escrita no app, atualizar as regras **e** os testes.
 
 ### Testes (emulador — precisa de Java 21)
-- `cd tests && npm install && npm test` — testes de regras (`rules.test.mjs`)
+- `cd tests && npm install && npm test` — testes de regras (`rules.test.mjs`). `tests/node_modules` (~150 MB) pode ser apagado depois; o `npm install` recria
 - Com `firebase emulators:start --only firestore,auth --project nl-daubcard` rodando:
   - `node tests/simulate-game.mjs` — partida completa (host + 3 guests) + tentativas de abuso
   - `tests/e2e.html` (servido localmente) — o app real apontando para os emuladores, uma aba por jogador
 - `firebase.json` `hosting.ignore` substitui o padrão do Firebase: manter `**/.*`, `**/*.md`, `**/*.log`, `tests/**` para não publicar `.git`, `.claude` etc.
 
-Deploy de regras + site juntos: `firebase deploy --only firestore:rules,hosting`.
+Deploy de regras + site juntos: `firebase deploy --only firestore,hosting:app`.
 
 1. **WelcomeScreen** — nome do jogador (persiste em `localStorage` via `ME_KEY` — campo pré-preenchido no F5); valida e reserva nome globalmente ao clicar Continuar; `LangPicker` no topo; rodapé `t.developedBy`
 2. **HomeScreen** — saudação `t.greeting` + `t.whatToDo`; dois `HomeCard`:
@@ -207,7 +215,7 @@ Deploy de regras + site juntos: `firebase deploy --only firestore:rules,hosting`
    - 🎟️ `t.joinRoom` (azul `#1cb0f6`) — chama `onPick('cast')` → vai para JoinScreen
 3. **JoinScreen** — input de código de 2 dígitos
 4. **HostScreen** — layout fixo `height:100vh overflow:hidden`; header 12-col grid; wordmark "DaubCard" (4vh, preto) + nome do host (4vh, cinza `#6b6b6b`)
-5. **CastScreen** — mesmo padrão que HostScreen; header 5-col grid; FREE central com fogo 🔥 que cresce com `daubProgress`
+5. **CastScreen** — mesmo padrão que HostScreen; header 5-col grid; FREE central laranja com a posição do jogador no ranking
 
 ---
 
@@ -222,7 +230,6 @@ Deploy de regras + site juntos: `firebase deploy --only firestore:rules,hosting`
 - `IconButton` — botão quadrado para ícones
 - `ScreenShell` — wrapper centralizado com animation `screenIn`
 - `BackLink` — link `← Voltar` / `← Back` / `← Atrás`
-- `GameConfetti`
 - `HostCallout` / `CastCallout` — pop-up de número sorteado (5s, fila)
 - `LineNotif` — pop-up LINE! azul (5s, fila)
 - `WinNotif` — pop-up BINGO! verde (fechamento manual)
@@ -257,6 +264,7 @@ Deploy de regras + site juntos: `firebase deploy --only firestore:rules,hosting`
 ## Validação de nomes
 
 - Mínimo: 2 caracteres / Máximo: 12 caracteres
+- Sem `/`, sem nome só de pontos e sem `__x__` — o nome vira ID de documento no Firestore (`t.nameInvalid`)
 - Globalmente únicos entre usuários ativos
 - Nome expirado = `lastActive` há mais de 15 min → pode ser tomado por outro
 - Erro exibido na WelcomeScreen; botão mostra `…` enquanto valida (`claiming`)

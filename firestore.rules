@@ -20,11 +20,12 @@ service cloud.firestore {
     // INACTIVE_MS = 15 min — an expired reservation can be taken over.
     function validName(nameId) {
       let d = request.resource.data;
-      return d.keys().hasOnly(['uid', 'name', 'lastActive'])
+      return d.keys().hasOnly(['uid', 'name', 'lastActive', 'expireAt'])
         && d.uid == me()
         && d.name is string && d.name.size() >= 2 && d.name.size() <= 12
         && d.name.lower() == nameId
-        && d.lastActive is number;
+        && d.lastActive is number
+        && (!('expireAt' in d) || d.expireAt is timestamp);   // TTL policy deletes abandoned names
     }
     match /names/{nameId} {
       allow get: if signedIn();           // claimName transaction must check if taken
@@ -45,15 +46,38 @@ service cloud.firestore {
         && request.resource.data.code == code;
     }
     // A guest may only touch their own entry in players / pending,
-    // and may set `winner` once (when nobody has won yet).
+    // may only mark numbers that are on their card AND already drawn,
+    // and may set `winner` once — to their own name, with a full card (24 distinct marks).
     function onlyOwnEntry(field) {
       return request.resource.data.get(field, {}).diff(resource.data.get(field, {})).affectedKeys().hasOnly([me()]);
+    }
+    function validEntry(p, old) {
+      return p.uid == me()
+        && p.card is list && p.card.size() == 25
+        && p.marked is list
+        && p.marked.hasOnly(p.card)
+        && p.marked.hasOnly(resource.data.get('drawn', []))
+        && (old == null || (p.card == old.card && p.name == old.name))
+        && (p.get('bingo', false) != true || p.marked.toSet().size() == 24);
+    }
+    function ownEntryOk() {
+      let after = request.resource.data.get('players', {});
+      return !(me() in after) || validEntry(after[me()], resource.data.get('players', {}).get(me(), null));
+    }
+    function winnerOk() {
+      let players = request.resource.data.get('players', {});
+      return !changed().hasAny(['winner'])
+        || (resource.data.winner == null
+            && me() in players
+            && players[me()].get('bingo', false) == true
+            && request.resource.data.winner == players[me()].name);
     }
     function guestUpdate() {
       return changed().hasOnly(['players', 'pending', 'winner'])
         && onlyOwnEntry('players')
         && onlyOwnEntry('pending')
-        && (!changed().hasAny(['winner']) || resource.data.winner == null);
+        && ownEntryOk()
+        && winnerOk();
     }
 
     match /sessions/{code} {

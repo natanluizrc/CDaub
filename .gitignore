@@ -1,2 +1,11 @@
 node_modules/
 *.log
+# Firebase CLI deploy cache
+.firebase/
+# local tooling / personal references (not part of the app)
+.claude/
+design_handoff_cdaub_bingo/
+screens-reference.html
+# promo video: rendered output and tool deps stay local
+promo/out/
+promo/node_modules/
