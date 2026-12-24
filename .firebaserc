@@ -1,5 +1,18 @@
 {
   "projects": {
     "default": "nl-daubcard"
-  }
+  },
+  "targets": {
+    "nl-daubcard": {
+      "hosting": {
+        "app": [
+          "n2t-daubcard"
+        ],
+        "legacy": [
+          "nl-daubcard"
+        ]
+      }
+    }
+  },
+  "etags": {}
 }

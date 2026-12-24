@@ -1,10 +1,10 @@
 # DaubCard — Guia de Desenvolvimento
 
-Bingo multiplayer em tempo real. Live em https://nl-daubcard.web.app. App irmão do RushWord — mesma stack, projeto Firebase separado (`nl-daubcard`).
+Bingo multiplayer em tempo real. Live em https://n2t-daubcard.web.app (o antigo https://nl-daubcard.web.app redireciona com 301). App irmão do RushWord — mesma stack, projeto Firebase separado (`nl-daubcard`).
 
 ## Paridade com o app irmão (RushWord)
 
-DaubCard e RushWord são apps irmãos da NL Consultoria e **devem permanecer idênticos** em:
+DaubCard e RushWord são apps irmãos da N2T Consultoria e **devem permanecer idênticos** em:
 
 - **Identidade visual** — design system (cores, tipografia, espaçamentos), animações, layout de telas compartilhadas
 - **Padrões de código** — estrutura de hooks, roteamento via `screen` state, sistema de nomes, comportamento de `beforeunload`, timeout de inatividade
@@ -22,7 +22,10 @@ Componentes e funções que devem ficar sincronizados entre os dois apps:
 - React 18 via CDN (Babel standalone, sem bundler)
 - Firebase Firestore v9.23.0 compat CDN
 - Firebase Auth v9.23.0 compat CDN (Anonymous Auth habilitado)
-- Firebase Hosting (projeto `nl-daubcard`)
+- Firebase Hosting (projeto `nl-daubcard`), dois sites via targets em `.firebaserc`:
+  - `app` → site `n2t-daubcard` (o app; `public: "."`)
+  - `legacy` → site `nl-daubcard` (só redireciona 301 tudo para n2t-daubcard; `public: "legacy-redirect"`)
+  - O ID do projeto continua `nl-daubcard` (imutável) — é o que aparece na URL REST do Firestore no `app.jsx`
 - Twemoji v14.0.2 via CDN — renderização de bandeiras em Windows
 - Sem build step — tudo carregado via CDN
 
@@ -48,7 +51,7 @@ Sempre (sem esperar o usuário pedir):
    - `styles.css?v=YYYYMMDDHHII`
    - `app.jsx?v=YYYYMMDDHHII`
    - (formato: ano4d + mês2d + dia2d + hora2d + minuto2d)
-2. `firebase deploy --only hosting`
+2. `firebase deploy --only hosting:app` (o target `legacy` só muda se o redirecionamento mudar)
 
 Não há `APP_VERSION` no código — o versionamento é exclusivamente via query strings.
 
@@ -88,7 +91,7 @@ function useLang() { return React.useContext(LangContext); }
 | `whatToDo` | `What do you want to do?` | `O que deseja fazer?` | `¿Qué deseas hacer?` |
 | `createRoom` | `Create Room` | `Criar Sala` | `Crear Sala` |
 | `joinRoom` | `Join Room` | `Entrar na Sala` | `Entrar a la Sala` |
-| `developedBy` | `By NL Consultancy` | `Por NL Consultoria` | `Por NL Consultoría` |
+| `developedBy` | `By N2T Consultancy` | `Por N2T Consultoria` | `Por N2T Consultoría` |
 | `namePlaceholder` | `e.g. John/Mary` | `ex: João/Maria` | `ej: Juan/María` |
 
 ---

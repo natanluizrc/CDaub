@@ -1,38 +1,49 @@
 {
-  "hosting": {
-    "public": ".",
-    "ignore": [
-      "**/.*",
-      "**/.*/**",
-      "**/*.md",
-      "**/*.log",
-      "**/node_modules/**",
-      "tests/**",
-      "screens-reference.html",
-      "firebase.json",
-      ".firebaserc",
-      "firestore.rules",
-      "firestore.indexes.json",
-      ".gitignore",
-      "README.md",
-      "deploy.ps1",
-      "design_handoff_cdaub_bingo/**"
-    ],
-    "headers": [
-      {
-        "source": "**/*.html",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
-      },
-      {
-        "source": "**/*.jsx",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
-      },
-      {
-        "source": "**/*.css",
-        "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
-      }
-    ]
-  },
+  "hosting": [
+    {
+      "target": "app",
+      "public": ".",
+      "ignore": [
+        "**/.*",
+        "**/.*/**",
+        "**/*.md",
+        "**/*.log",
+        "**/node_modules/**",
+        "tests/**",
+        "legacy-redirect/**",
+        "screens-reference.html",
+        "firebase.json",
+        ".firebaserc",
+        "firestore.rules",
+        "firestore.indexes.json",
+        ".gitignore",
+        "README.md",
+        "deploy.ps1",
+        "design_handoff_cdaub_bingo/**"
+      ],
+      "headers": [
+        {
+          "source": "**/*.html",
+          "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+        },
+        {
+          "source": "**/*.jsx",
+          "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+        },
+        {
+          "source": "**/*.css",
+          "headers": [{ "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }]
+        }
+      ]
+    },
+    {
+      "target": "legacy",
+      "public": "legacy-redirect",
+      "redirects": [
+        { "regex": "^/(?P<path>.*)$", "destination": "https://n2t-daubcard.web.app/:path", "type": 301 }
+      ]
+    }
+  ],
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"

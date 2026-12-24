@@ -2,7 +2,7 @@
 
 Bingo multiplayer para jogar com amigos e família. Uma pessoa cria a sala (host) e compartilha o código; os demais entram com uma cartela 5×5 gerada automaticamente. O host sorteia os números; o primeiro a completar uma linha ganha.
 
-Live em https://nl-daubcard.web.app. App irmão do RushWord (https://nl-rushword.web.app).
+Live em https://n2t-daubcard.web.app (o endereço antigo nl-daubcard.web.app redireciona). App irmão do RushWord (https://nl-rushword.web.app).
 
 ---
 
