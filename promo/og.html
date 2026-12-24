@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<title>DaubCard — imagem de prévia (Open Graph)</title>
+<!-- Render: node render.js stills og.html out 0  →  copie out/t0.png para ../og-image.png -->
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=block" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #111; font-family: 'Nunito', system-ui, sans-serif; color: #3c3c3c; }
+  #stage { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #f7fafc; }
+  .left { position: absolute; left: 70px; top: 0; bottom: 0; width: 560px; display: flex; flex-direction: column; justify-content: center; }
+  .logo { font-size: 116px; font-weight: 900; letter-spacing: -0.02em; line-height: 1; }
+  .tag { font-size: 40px; font-weight: 900; margin-top: 22px; line-height: 1.15; }
+  .sub { font-size: 26px; font-weight: 800; color: #6b6b6b; margin-top: 16px; }
+  .pills { display: flex; gap: 12px; margin-top: 30px; }
+  .pill { font-size: 22px; font-weight: 900; color: #fff; padding: 10px 20px; border-radius: 999px; }
+  .card { position: absolute; right: 70px; top: 75px; width: 480px; height: 480px; background: #fff; border-radius: 34px; padding: 18px;
+          display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; box-shadow: 0 14px 0 #e5e5e5, 0 30px 60px rgba(0,0,0,0.08); transform: rotate(3deg); }
+  .c { border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900;
+       background: #fafafa; border: 3px solid #ececec; box-shadow: 0 3px 0 #ececec; }
+  .d { background: #1cb0f6; border-color: #0d8fcc; box-shadow: 0 4px 0 #0d8fcc; color: #fff; }
+  .k { background: #fff; border: 3px dashed #58cc02; box-shadow: none; }
+  .f { background: #ff9600; border-color: #cc7700; box-shadow: 0 4px 0 #cc7700; color: #fff; font-size: 26px; }
+  .bean { position: absolute; width: 54px; height: 38px; border-radius: 50%; background: radial-gradient(ellipse at 35% 30%, #a0613a 0 18%, #6b3a1e 45%, #3e200f 100%); box-shadow: 0 4px 0 rgba(0,0,0,0.2); }
+  .dot { position: absolute; border-radius: 50%; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="left">
+    <div class="logo"><span style="color:#58cc02">Daub</span><span style="color:#1cb0f6">Card</span></div>
+    <div class="tag">O bingo raiz,<br>agora no celular 📱</div>
+    <div class="sub">Sem globo, sem feijão, sem discussão.</div>
+    <div class="pills">
+      <span class="pill" style="background:#58cc02;box-shadow:0 5px 0 #46a302">Grátis</span>
+      <span class="pill" style="background:#ff9600;box-shadow:0 5px 0 #cc7700">Sem instalar</span>
+      <span class="pill" style="background:#1cb0f6;box-shadow:0 5px 0 #0d8fcc">PT · EN · ES</span>
+    </div>
+  </div>
+  <div class="card" id="card"></div>
+</div>
+<script>
+  const CARD = [44, 24, 47, 70, 29, 10, 19, 71, 61, 35, 9, 37, 'FREE', 12, 21, 16, 65, 54, 38, 3, 22, 36, 5, 60, 46];
+  const DAUBED = new Set([0, 3, 6, 10, 11, 13, 14, 18, 19, 21, 24]), CALLED = new Set([8, 16]);
+  const card = document.getElementById('card');
+  CARD.forEach((v, i) => {
+    const c = document.createElement('div');
+    c.className = 'c ' + (v === 'FREE' ? 'f' : DAUBED.has(i) ? 'd' : CALLED.has(i) ? 'k' : '');
+    c.innerHTML = v === 'FREE' ? '1<sup style="font-size:0.5em">°</sup>' : String(v).padStart(2, '0');
+    card.appendChild(c);
+  });
+  // a few retro beans turning into daub dots, top-right/bottom of the stage
+  const stage = document.getElementById('stage');
+  [[600, 40, 'bean', -20], [640, 560, 'bean', 15]].forEach(([x, y, k, r]) => { const b = document.createElement('div'); b.className = k; b.style.cssText += `left:${x}px;top:${y}px;transform:rotate(${r}deg)`; stage.appendChild(b); });
+  [[690, 30, 26, '#58cc02'], [560, 520, 20, '#1cb0f6'], [1150, 590, 24, '#58cc02'], [1160, 20, 18, '#1cb0f6']].forEach(([x, y, s, c]) => { const d = document.createElement('div'); d.className = 'dot'; d.style.cssText += `left:${x}px;top:${y}px;width:${s}px;height:${s}px;background:${c}`; stage.appendChild(d); });
+  window.renderAt = () => {}; window.DURATION = 0;
+</script>
+</body>
+</html>

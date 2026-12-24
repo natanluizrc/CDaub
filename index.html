@@ -3,11 +3,28 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>DaubCard</title>
+  <title>DaubCard — o bingo raiz, agora no celular</title>
+  <meta name="description" content="Bingo multiplayer no celular: um vira o globo, cada um joga com a sua cartela. Grátis, sem instalar. PT · EN · ES." />
+  <meta name="theme-color" content="#58cc02" />
+  <link rel="canonical" href="https://n2t-daubcard.web.app/" />
+  <!-- link previews (WhatsApp, Telegram, redes sociais) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="DaubCard" />
+  <meta property="og:title" content="DaubCard — o bingo raiz, agora no celular" />
+  <meta property="og:description" content="Um celular vira o globo, cada um joga com a sua cartela. Grátis, sem instalar." />
+  <meta property="og:url" content="https://n2t-daubcard.web.app/" />
+  <meta property="og:image" content="https://n2t-daubcard.web.app/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Logo DaubCard ao lado de uma cartela de bingo digital com números marcados em azul" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta property="og:locale:alternate" content="es_ES" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=202612241423" />
+  <link rel="stylesheet" href="styles.css?v=202612241443" />
 </head>
 <body>
   <div id="root"></div>
@@ -40,6 +57,7 @@
   <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" integrity="sha384-gTGxhz21lVGYNMcdJOyq01Edg0jhn/c22nsx0kyqP0TxaV5WVdsSH1fSDUf5YJj1" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
   <script src="https://unpkg.com/twemoji@14.0.2/dist/twemoji.min.js" integrity="sha384-32KMvAMS4DUBcQtHG6fzADguo/tpN1Nh6BAJa2QqZc6/i0K+YPQE+bWiqBRAWuFs" crossorigin="anonymous"></script>
+  <script src="https://unpkg.com/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
   <script>
     // Fatal error screen — built with textContent so error text can never inject HTML.
     function showFatal(title, lines) {
@@ -56,6 +74,6 @@
       showFatal('Erro Firestore / Promise', [e.reason ? (e.reason.message || JSON.stringify(e.reason)) : String(e)]);
     });
   </script>
-  <script type="text/babel" src="app.jsx?v=202612241423"></script>
+  <script type="text/babel" src="app.jsx?v=202612241443"></script>
 </body>
 </html>

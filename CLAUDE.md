@@ -63,7 +63,7 @@ Não há `APP_VERSION` no código — o versionamento é exclusivamente via quer
 
 ```js
 const ME_KEY       = "bingo_me";
-const LANG_KEY     = "bingo_lang";   // idioma persiste localStorage; default 'en'
+const LANG_KEY     = "bingo_lang";   // idioma persiste localStorage; 1ª visita: detectLang()
 const INACTIVE_MS  = 15 * 60 * 1000;
 const HEARTBEAT_MS =  5 * 60 * 1000;
 ```
@@ -72,7 +72,7 @@ const HEARTBEAT_MS =  5 * 60 * 1000;
 
 ## i18n (internacionalização)
 
-Três idiomas: `en`, `pt`, `es`. Idioma padrão: `'en'`.
+Três idiomas: `en`, `pt`, `es`. Na primeira visita, `detectLang()` usa o idioma do celular (`navigator.languages`: pt → pt, es → es, senão en); depois vale a escolha salva.
 
 ```js
 const TRANSLATIONS = { en: { ... }, pt: { ... }, es: { ... } };
@@ -213,7 +213,15 @@ Deploy de regras + site juntos: `firebase deploy --only firestore,hosting:app`.
 2. **HomeScreen** — saudação `t.greeting` + `t.whatToDo`; dois `HomeCard`:
    - 🎙️ `t.createRoom` (verde `#58cc02`) — chama `onPick('host')`
    - 🎟️ `t.joinRoom` (azul `#1cb0f6`) — chama `onPick('cast')` → vai para JoinScreen
-3. **JoinScreen** — input de código de 2 dígitos
+3. **JoinScreen** — input de código de 2 dígitos (pré-preenchido quando vem de um convite)
+
+### Convite por link / QR
+- O lobby do host mostra um QR (`QrCode`, SVG gerado com `qrcode-generator` via CDN) apontando para `roomLink(room)` = `<origem>/?room=42`
+- Ao abrir com `?room=NN`, a WelcomeScreen mostra "Você vai entrar na sala NN"; depois do nome, o App pula a Home e chama `handleJoin` direto (`linkRoom`); o parâmetro é removido da URL
+- Sala inexistente → JoinScreen com o código pré-preenchido e o erro
+
+### Prévia de link (Open Graph)
+- Meta tags `og:*`/`twitter:card` no `index.html`; imagem `og-image.png` (1200×630) gerada de `promo/og.html` (`node render.js stills og.html out 0`). WhatsApp guarda cache da prévia por um tempo
 4. **HostScreen** — layout fixo `height:100vh overflow:hidden`; header 12-col grid; wordmark "DaubCard" (4vh, preto) + nome do host (4vh, cinza `#6b6b6b`)
 5. **CastScreen** — mesmo padrão que HostScreen; header 5-col grid; FREE central laranja com a posição do jogador no ranking
 

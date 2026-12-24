@@ -8,6 +8,23 @@ const ME_KEY = "bingo_me";
 const LANG_KEY = "bingo_lang";
 const INACTIVE_MS = 15 * 60 * 1000;
 const HEARTBEAT_MS =  5 * 60 * 1000;
+// First visit: follow the phone's language (pt / es / en); afterwards the saved choice wins.
+function detectLang() {
+  const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
+  for (const l of prefs) { const p = String(l).slice(0, 2).toLowerCase(); if (p === 'pt' || p === 'es' || p === 'en') return p; }
+  return 'en';
+}
+// Invite link / QR: https://n2t-daubcard.web.app/?room=42
+const ROOM_PARAM = 'room';
+const roomLink = (room) => `${location.origin}${location.pathname}?${ROOM_PARAM}=${String(room).padStart(2, '0')}`;
+function readLinkRoom() {
+  try { const r = new URLSearchParams(location.search).get(ROOM_PARAM) || ''; return /^\d{1,2}$/.test(r) && +r >= 1 ? r.padStart(2, '0') : null; }
+  catch { return null; }
+}
+function clearLinkRoom() {
+  try { const u = new URL(location.href); u.searchParams.delete(ROOM_PARAM); history.replaceState(null, '', u.pathname + u.search + u.hash); } catch {}
+}
+
 const db = () => firebase.firestore();
 const sessionRef = (code) => db().collection("sessions").doc(code);
 const nameRef_fs = (name) => db().collection('names').doc(name.toLowerCase());
@@ -138,6 +155,8 @@ const TRANSLATIONS = {
     creator: 'HOST',
     roomCodeLabel: 'ROOM CODE',
     shareCode: 'Share this code with your friends',
+    scanToJoin: 'Or let them scan the QR',
+    joiningRoom: 'You’ll join room {room}',
     players: 'PLAYERS',
     waitingPlayers: 'Waiting for players…',
     whatToDo: 'What do you want to do?',
@@ -208,6 +227,8 @@ const TRANSLATIONS = {
     creator: 'CRIADOR',
     roomCodeLabel: 'CÓDIGO DA SALA',
     shareCode: 'Compartilhe este código com seus amigos',
+    scanToJoin: 'Ou peça para apontarem a câmera',
+    joiningRoom: 'Você vai entrar na sala {room}',
     players: 'JOGADORES',
     waitingPlayers: 'Aguardando jogadores…',
     whatToDo: 'O que deseja fazer?',
@@ -278,6 +299,8 @@ const TRANSLATIONS = {
     creator: 'CREADOR',
     roomCodeLabel: 'CÓDIGO DE SALA',
     shareCode: 'Comparte este código con tus amigos',
+    scanToJoin: 'O pídeles que escaneen el QR',
+    joiningRoom: 'Entrarás a la sala {room}',
     players: 'JUGADORES',
     waitingPlayers: 'Esperando jugadores…',
     whatToDo: '¿Qué deseas hacer?',
@@ -541,7 +564,7 @@ function LangPicker() {
 }
 
 // ---------- Welcome Screen ----------
-function WelcomeScreen({ onContinue, initialName, error, claiming }) {
+function WelcomeScreen({ onContinue, initialName, error, claiming, linkRoom }) {
   const { t } = useLang();
   const [name, setName] = useState(initialName || '');
   const trimmed = name.trim();
@@ -567,6 +590,7 @@ function WelcomeScreen({ onContinue, initialName, error, claiming }) {
         </Field>
         {tooLong && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 800, color: '#ff4b4b' }}>{t.nameTooLong}</div>}
         {badChars && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 800, color: '#ff4b4b' }}>{t.nameInvalid}</div>}
+        {linkRoom && <div style={{ marginTop: 12, display: 'inline-block', fontSize: 13, fontWeight: 900, color: '#cc7700', background: '#fff7e6', border: '2px solid #ffd580', borderRadius: 999, padding: '6px 14px' }}>🎟️ {t.joiningRoom.replace('{room}', linkRoom)}</div>}
         {showError && <div style={{ marginTop: 8, fontSize: 12, fontWeight: 800, color: '#ff4b4b' }}>{error}</div>}
       </div>
       <div style={{ marginTop: 28 }}>
@@ -579,9 +603,9 @@ function WelcomeScreen({ onContinue, initialName, error, claiming }) {
 }
 
 // ---------- Join Screen ----------
-function JoinScreen({ onJoin, onBack, error }) {
+function JoinScreen({ onJoin, onBack, error, initialRoom }) {
   const { t } = useLang();
-  const [room, setRoom] = useState('');
+  const [room, setRoom] = useState(initialRoom || '');
   const canGo = room.trim().length >= 1;
 
   return (
@@ -1058,6 +1082,22 @@ function LeaderboardModal({ players, onClose, totalCalled, room }) {
   );
 }
 
+function QrCode({ text, size = 112 }) {
+  const path = useMemo(() => {
+    if (typeof qrcode !== 'function') return null;
+    const qr = qrcode(0, 'M'); qr.addData(text); qr.make();
+    const n = qr.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
+    return { d, n };
+  }, [text]);
+  if (!path) return null;
+  return (
+    <svg width={size} height={size} viewBox={`-2 -2 ${path.n + 4} ${path.n + 4}`} shapeRendering="crispEdges" role="img" aria-label={text} style={{ background: '#ffffff', borderRadius: 10, display: 'block' }}>
+      <path d={path.d} fill="#3c3c3c" />
+    </svg>
+  );
+}
+
 function HostLobbyScreen({ me, room, session, onStart, onExit }) {
   const { t } = useLang();
   const players = Object.values(session.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
@@ -1066,10 +1106,16 @@ function HostLobbyScreen({ me, room, session, onStart, onExit }) {
   return (
     <ScreenShell>
       <BackLink onClick={onExit}>{t.back}</BackLink>
-        <div style={{ background: '#fff7e6', border: '2px solid #ffd580', borderRadius: 20, padding: '16px 20px', marginTop: 28, marginBottom: 20, textAlign: 'center' }}>
-          <div style={{ fontSize: 11, fontWeight: 900, color: '#6b6b6b', letterSpacing: '0.2em', marginBottom: 6 }}>{t.roomCodeLabel}</div>
-          <div style={{ fontSize: 52, fontWeight: 900, color: '#ff9600', letterSpacing: '0.15em', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{String(room).padStart(2, '0')}</div>
-          <div style={{ fontSize: 12, fontWeight: 700, color: '#7a7a7a', marginTop: 8 }}>{t.shareCode}</div>
+        <div style={{ background: '#fff7e6', border: '2px solid #ffd580', borderRadius: 20, padding: '16px 20px', marginTop: 28, marginBottom: 20, display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div style={{ flex: 1, textAlign: 'center', minWidth: 0 }}>
+            <div style={{ fontSize: 11, fontWeight: 900, color: '#6b6b6b', letterSpacing: '0.2em', marginBottom: 6 }}>{t.roomCodeLabel}</div>
+            <div style={{ fontSize: 52, fontWeight: 900, color: '#ff9600', letterSpacing: '0.15em', fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{String(room).padStart(2, '0')}</div>
+            <div style={{ fontSize: 12, fontWeight: 700, color: '#7a7a7a', marginTop: 8 }}>{t.shareCode}</div>
+            <div style={{ fontSize: 12, fontWeight: 800, color: '#cc7700', marginTop: 4 }}>{t.scanToJoin} →</div>
+          </div>
+          <div style={{ flexShrink: 0, padding: 4, background: '#ffffff', border: '2px solid #ffd580', borderRadius: 14 }}>
+            <QrCode text={roomLink(room)} />
+          </div>
         </div>
 
         <div style={{ fontSize: 11, fontWeight: 900, color: '#6b6b6b', letterSpacing: '0.2em', marginBottom: 10 }}>{t.players} — {players.length}</div>
@@ -1472,7 +1518,8 @@ async function generateUniqueRoom() {
 
 // ---------- Root App ----------
 function App() {
-  const [lang, setLangState] = useState(() => localStorage.getItem(LANG_KEY) || 'en');
+  const [lang, setLangState] = useState(() => { try { return localStorage.getItem(LANG_KEY) || detectLang(); } catch { return detectLang(); } });
+  useEffect(() => { document.documentElement.lang = lang === 'pt' ? 'pt-BR' : lang; }, [lang]);
   const t = TRANSLATIONS[lang] || TRANSLATIONS.en;
 
   const setLang = useCallback((l) => {
@@ -1512,6 +1559,8 @@ function App() {
   const [joinError, setJoinError] = useState(null);
   const [welcomeError, setWelcomeError] = useState(null);
   const [claiming, setClaiming] = useState(false);
+  const [linkRoom, setLinkRoom] = useState(readLinkRoom);   // from an invite link / QR
+  const [joinPrefill, setJoinPrefill] = useState('');
 
   const currentNameRef = useRef(name);
   useEffect(() => { currentNameRef.current = name; }, [name]);
@@ -1621,7 +1670,13 @@ function App() {
       await claimName(n, uid);
       setName(n);
       try { localStorage.setItem(ME_KEY, n); } catch {}
-      setScreen('home');
+      if (linkRoom) {
+        // Came from an invite: skip Home and go straight into the room.
+        const r = linkRoom;
+        setLinkRoom(null); clearLinkRoom(); setJoinPrefill(r);
+        setScreen('join');
+        handleJoin(r);
+      } else setScreen('home');
     } catch (err) {
       setWelcomeError(err?.code === 'name-taken' ? t.globalNameTaken : t.joinConnectionError);
     } finally {
@@ -1645,7 +1700,7 @@ function App() {
 
   function handleBack() {
     if (screen === 'home') { releaseName(currentNameRef.current); setScreen('welcome'); }
-    else if (screen === 'join') { setJoinError(null); setScreen('home'); }
+    else if (screen === 'join') { setJoinError(null); setJoinPrefill(''); setScreen('home'); }
   }
 
   if (!uid) {
@@ -1660,9 +1715,9 @@ function App() {
 
   return (
     <LangContext.Provider value={{ lang, setLang, t }}>
-      {screen === 'welcome' && <WelcomeScreen onContinue={handleWelcome} initialName={name} error={welcomeError} claiming={claiming} />}
+      {screen === 'welcome' && <WelcomeScreen onContinue={handleWelcome} initialName={name} error={welcomeError} claiming={claiming} linkRoom={linkRoom} />}
       {screen === 'home' && <HomeScreen name={name} onPick={(r) => r === 'host' ? handlePickHost() : setScreen('join')} onBack={handleBack} generating={generating} genError={genError} />}
-      {screen === 'join' && <JoinScreen onJoin={handleJoin} onBack={handleBack} error={joinError} />}
+      {screen === 'join' && <JoinScreen onJoin={handleJoin} onBack={handleBack} error={joinError} initialRoom={joinPrefill} />}
       {screen === 'host' && <HostScreen me={{ name, uid }} room={room} onExit={handleExit} />}
       {screen === 'cast' && <CastScreen me={{ name, uid }} room={room} onExit={handleExit} />}
     </LangContext.Provider>
