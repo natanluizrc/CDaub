@@ -31,15 +31,15 @@ service cloud.firestore {
       allow get: if signedIn();           // claimName transaction must check if taken
       allow create: if signedIn() && validName(nameId);
       allow update: if signedIn() && validName(nameId)
-        && (resource.data.uid == me() || nowMs() - resource.data.lastActive > 15 * 60 * 1000);
+        && (resource.data.uid == me() || nowMs() - resource.data.lastActive > 3 * 60 * 1000);   // = NAME_STALE_MS in app.jsx
       allow delete: if signedIn() && resource.data.uid == me();
       // no list
     }
 
     // ---------- sessions/{code}: game rooms "01"–"99" ----------
-    // SESSION_TTL_MS = 4h — a stale room can be reclaimed by a new host.
+    // ROOM_STALE_MS = 3 min without a host heartbeat (hostSeen, or createdAt) — the room is dead and can be reclaimed.
     function isHost() { return resource.data.hostUid == me(); }
-    function isStale() { return !('createdAt' in resource.data) || nowMs() - resource.data.createdAt > 4 * 60 * 60 * 1000; }
+    function isStale() { return nowMs() - resource.data.get('hostSeen', resource.data.get('createdAt', 0)) > 3 * 60 * 1000; }
     function validNewRoom(code) {
       return code.matches('^[0-9]{2}$')
         && request.resource.data.hostUid == me()

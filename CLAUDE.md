@@ -64,8 +64,10 @@ Não há `APP_VERSION` no código — o versionamento é exclusivamente via quer
 ```js
 const ME_KEY       = "bingo_me";
 const LANG_KEY     = "bingo_lang";   // idioma persiste localStorage; 1ª visita: detectLang()
-const INACTIVE_MS  = 15 * 60 * 1000;
-const HEARTBEAT_MS =  5 * 60 * 1000;
+const INACTIVE_MS   = 15 * 60 * 1000;  // sem interação numa sala → volta à Welcome
+const NAME_STALE_MS =  3 * 60 * 1000;  // nome sem heartbeat → livre (= regra em firestore.rules)
+const ROOM_STALE_MS =  3 * 60 * 1000;  // sala sem heartbeat do host → morta (= isStale() nas regras)
+const HEARTBEAT_MS  = 60 * 1000;
 ```
 
 ---
@@ -184,14 +186,18 @@ O handler usa `screenRef`, `roomRef`, `uidRef`, `currentNameRef` e `idTokenRef` 
 
 Para saídas explícitas (BackLink, ExitModal, inatividade), o SDK é seguro — a página não está sendo destruída.
 
-⚠️ **Problema conhecido**: extensões de browser (uBlock, AdGuard, etc.) podem bloquear requisições a `firestore.googleapis.com` durante o unload. Solução pendente: sistema de presença por heartbeat.
+**Presença por heartbeat (rede de segurança):** fechar a aba nem sempre dispara/entrega o `pagehide` (seletor de abas do celular, request keepalive descartado, bloqueadores). Por isso o App bate a cada `HEARTBEAT_MS` (60s, e de novo ao voltar a aba visível):
+- nome: `names.lastActive` — sem batida por `NAME_STALE_MS` (3 min) o nome fica livre para outro uid (claimName + regra de update);
+- host: `sessions.hostSeen` — sem batida por `ROOM_STALE_MS` (3 min) a sala está morta (`roomAlive()`): `handleJoin` responde "sala não encontrada", `generateUniqueRoom` reaproveita o número, a regra `isStale()` deixa outro host reassumir, e os convidados ainda nela veem "Sala encerrada";
+- convidado: `players.{uid}.seen` — na fase `lobby`, a batida do host remove convidados sem sinal há 3 min (somem da lista); durante a partida ninguém é removido.
+O `pagehide` libera o nome em qualquer tela pós-Welcome (não só dentro da sala). Paths de documento no corpo JSON do REST vão crus (sem `encodeURIComponent`).
 
 ## Segurança (`firestore.rules`)
 
 Tudo exige login (Anonymous Auth). Resumo:
 - `users/{uid}` — só o dono lê/escreve; sem list/delete
 - `names/{name}` — get liberado (claimName precisa checar), sem list; só cria/renova com o próprio uid; nome ativo não pode ser tomado (só expirado > 15 min); só o dono apaga
-- `sessions/{code}` — leitura para logados (list usado em `generateUniqueRoom`); host (`hostUid`) faz tudo; guest só mexe em `players.{seuUid}`, `pending.{seuUid}` e grava `winner` uma vez (se ainda `null`); sala > 4h pode ser reassumida/apagada por outro host
+- `sessions/{code}` — leitura para logados (list usado em `generateUniqueRoom`); host (`hostUid`) faz tudo; guest só mexe em `players.{seuUid}`, `pending.{seuUid}` e grava `winner` uma vez (se ainda `null`); sala sem heartbeat do host há 3 min (`hostSeen`, ou `createdAt`) pode ser reassumida/apagada por outro host
 - **Anti-trapaça (guest)**: cartela com 25 casas e imutável após entrar; `marked` só pode conter números **da própria cartela e já sorteados** (`drawn`); `bingo: true` exige 24 marcações distintas; `winner` só com o **próprio nome** e `bingo` verdadeiro
 - **TTL**: `names` e `sessions` têm `expireAt` (Timestamp) — nome: +1h, renovado no heartbeat; sala: +24h. ⚠️ A política de TTL **ainda não está ativa**: exige o plano Blaze (billing). Ao ativar o Blaze, adicionar em `firestore.indexes.json` → `fieldOverrides`: `{ "collectionGroup": "names", "fieldPath": "expireAt", "ttl": true, "indexes": [] }` (e o mesmo para `sessions`) e rodar `firebase deploy --only firestore:indexes` — o Firestore passa a apagar os docs vencidos sozinho (em até ~24h)
 
@@ -255,7 +261,7 @@ Deploy de regras + site juntos: `firebase deploy --only firestore,hosting:app`.
 
 - Coleção `names` → documento `{name.toLowerCase()}`
   - Campos: `uid`, `name`, `lastActive` (timestamp ms)
-  - Reserva global de nomes; expiração por inatividade (`INACTIVE_MS = 15 min`)
+  - Reserva global de nomes; livre após `NAME_STALE_MS = 3 min` sem heartbeat
 
 - Coleção `users` → documento `{uid}`
   - Campos: `uid`, `firstSeen`, `lastSeen` (serverTimestamp), `sessionCount`
@@ -267,7 +273,7 @@ Deploy de regras + site juntos: `firebase deploy --only firestore,hosting:app`.
 - `trackUser(uid)` atualiza `users/{uid}` a cada abertura do app
 - `claimName(name, uid)` reserva nome em `names/{name}` via transação Firestore
 - `releaseName(name)` deleta `names/{name}` ao sair
-- `heartbeatName(name)` atualiza `lastActive` a cada `HEARTBEAT_MS = 5 min`
+- `heartbeatName(name)` atualiza `lastActive` a cada `HEARTBEAT_MS = 60s`
 
 ## Validação de nomes
 
@@ -289,7 +295,7 @@ Deploy de regras + site juntos: `firebase deploy --only firestore,hosting:app`.
 ## Timeout de inatividade
 
 - `INACTIVE_MS = 15 min` — sem interação → libera nome do Firestore + volta para WelcomeScreen (nome fica pré-preenchido)
-- `HEARTBEAT_MS = 5 min` — renova reserva do nome enquanto app ativo
+- `HEARTBEAT_MS = 60s` — renova nome (e `hostSeen` / `players.{uid}.seen`) enquanto o app está aberto
 - Listeners: `mousemove`, `mousedown`, `keydown`, `touchstart`, `scroll`
 - Só ativo quando `screen !== 'welcome'`
 

@@ -6,8 +6,12 @@ const { useState, useEffect, useRef, useCallback, useMemo, createContext, useCon
 
 const ME_KEY = "bingo_me";
 const LANG_KEY = "bingo_lang";
-const INACTIVE_MS = 15 * 60 * 1000;
-const HEARTBEAT_MS =  5 * 60 * 1000;
+const INACTIVE_MS = 15 * 60 * 1000;   // idle in a room → kicked back to Welcome
+// A name is "alive" while its tab heartbeats. Closing a tab can't be relied on to release it
+// (mobile tab switchers often skip pagehide, and desktop may drop the keepalive request),
+// so a name without a heartbeat for NAME_STALE_MS is free again. Keep in sync with firestore.rules.
+const NAME_STALE_MS = 3 * 60 * 1000;
+const HEARTBEAT_MS  = 60 * 1000;
 // First visit: follow the phone's language (pt / es / en); afterwards the saved choice wins.
 function detectLang() {
   const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en']);
@@ -39,7 +43,7 @@ async function claimName(name, uid) {
     const now = Date.now();
     if (snap.exists) {
       const d = snap.data();
-      const expired = (now - d.lastActive) > INACTIVE_MS;
+      const expired = (now - d.lastActive) > NAME_STALE_MS;
       if (!expired && d.uid !== uid) throw { code: 'name-taken' };
     }
     tx.set(ref, { uid, name, lastActive: now, expireAt: expireIn(NAME_TTL_MS) });
@@ -119,6 +123,11 @@ const TRANSLATIONS = {
     exit: 'Exit',
     gotItPre: '',
     gotItPost: ' got it!',
+    lineCall: 'LINE!',
+    bingoCall: 'BINGO!',
+    trophyAlt: 'Trophy',
+    rotateAlt: 'Phone — turn it sideways',
+    confusedAlt: 'Confused face',
     seeResults: 'See results',
     leaderboard: 'Leaderboard',
     noPlayersPre: 'No players yet. Share Room',
@@ -191,6 +200,11 @@ const TRANSLATIONS = {
     exit: 'Sair',
     gotItPre: '',
     gotItPost: ' conseguiu!',
+    lineCall: 'LINHA!',
+    bingoCall: 'BINGO!',
+    trophyAlt: 'Troféu',
+    rotateAlt: 'Celular — gire para a horizontal',
+    confusedAlt: 'Cara confusa',
     seeResults: 'Ver resultados',
     leaderboard: 'Ranking',
     noPlayersPre: 'Nenhum jogador ainda. Compartilhe a Sala',
@@ -263,6 +277,11 @@ const TRANSLATIONS = {
     exit: 'Salir',
     gotItPre: '¡',
     gotItPost: ' lo logró!',
+    lineCall: '¡LÍNEA!',
+    bingoCall: '¡BINGO!',
+    trophyAlt: 'Trofeo',
+    rotateAlt: 'Celular — gíralo a horizontal',
+    confusedAlt: 'Cara confundida',
     seeResults: 'Ver resultados',
     leaderboard: 'Clasificación',
     noPlayersPre: 'Sin jugadores aún. ¡Comparte la Sala',
@@ -687,7 +706,7 @@ function LineNotif({ name, onClose }) {
   return (
     <div style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none', zIndex: 70 }}>
       <div style={{ background: '#ffffff', border: '4px solid #1cb0f6', borderRadius: 32, boxShadow: '0 10px 0 #0d8fcc, 0 20px 60px rgba(0,0,0,0.18)', padding: '4vh 56px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '1vh', width: '50vw', height: '50vh', animation: 'calloutPop 1.1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards' }}>
-        <div style={{ fontSize: 'clamp(48px, 10vw, 112px)', fontWeight: 900, color: '#1cb0f6', letterSpacing: '-0.04em', lineHeight: 1 }}>LINE!</div>
+        <div style={{ fontSize: 'clamp(48px, 10vw, 112px)', fontWeight: 900, color: '#1cb0f6', letterSpacing: '-0.04em', lineHeight: 1 }}>{t.lineCall}</div>
         <div style={{ fontSize: 'clamp(18px, 2.8vw, 32px)', fontWeight: 900, color: '#3c3c3c' }}>{t.gotItPre}{name}{t.gotItPost}</div>
       </div>
     </div>
@@ -700,8 +719,8 @@ function WinNotif({ name, onClose }) {
     <div style={{ position: 'fixed', inset: 0, zIndex: 80, background: 'rgba(31, 41, 55, 0.6)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, animation: 'fadeIn 200ms ease forwards' }}>
       <div style={{ background: '#ffffff', border: '4px solid #58cc02', borderRadius: 32, boxShadow: '0 12px 0 #46a302, 0 24px 64px rgba(0,0,0,0.22)', padding: '40px 32px 28px', textAlign: 'center', maxWidth: 360, width: '100%', animation: 'modalPop 320ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards', position: 'relative' }}>
         <button onClick={onClose} style={{ position: 'absolute', top: 16, right: 16, background: 'none', border: 'none', fontSize: 20, cursor: 'pointer', color: '#6b6b6b', fontWeight: 900, lineHeight: 1, padding: 4 }}>✕</button>
-        <div role="img" aria-label="Troféu" style={{ fontSize: 64, marginBottom: 8 }}>🏆</div>
-        <div style={{ fontSize: 36, fontWeight: 900, color: '#58cc02', letterSpacing: '-0.02em', lineHeight: 1 }}>BINGO!</div>
+        <div role="img" aria-label={t.trophyAlt} style={{ fontSize: 64, marginBottom: 8 }}>🏆</div>
+        <div style={{ fontSize: 36, fontWeight: 900, color: '#58cc02', letterSpacing: '-0.02em', lineHeight: 1 }}>{t.bingoCall}</div>
         <div style={{ fontSize: 18, fontWeight: 800, color: '#3c3c3c', marginTop: 10, marginBottom: 22 }}>{t.gotItPre}{name}{t.gotItPost}</div>
         <BigCta onClick={onClose}>{t.seeResults}</BigCta>
       </div>
@@ -759,9 +778,10 @@ function useIsPortraitMobile() {
 }
 
 function RotatePrompt({ title, message }) {
+  const { t } = useLang();
   return (
     <div style={{ position: 'fixed', inset: 0, background: '#3c3c3c', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, fontFamily: '"Nunito", system-ui, sans-serif', padding: 32, textAlign: 'center' }}>
-      <div role="img" aria-label="Celular — gire para horizontal" style={{ fontSize: 72, animation: 'rotateHint 2s ease-in-out infinite' }}>📱</div>
+      <div role="img" aria-label={t.rotateAlt} style={{ fontSize: 72, animation: 'rotateHint 2s ease-in-out infinite' }}>📱</div>
       <div style={{ fontSize: 22, fontWeight: 900, color: '#ffffff', letterSpacing: '-0.01em' }}>{title}</div>
       <div style={{ fontSize: 15, fontWeight: 700, color: '#c0c0c0', lineHeight: 1.5, maxWidth: 260 }}>{message}</div>
     </div>
@@ -794,13 +814,13 @@ function HostScreen({ me, room, onExit }) {
     const ref = sessionRef(room);
     const unsub = ref.onSnapshot(
       (snap) => {
-        // A leftover room from another host (stale, >4h) is reclaimed instead of reused.
+        // A leftover room from another host (dead: no host heartbeat) is reclaimed instead of reused.
         if (snap.exists && (createdRef.current || snap.data().hostUid === me.uid)) {
           setSession(snap.data());
           drawnRef.current = snap.data().drawn || [];
         } else if (!createdRef.current) {
           createdRef.current = true;
-          ref.set({ code: room, callerName: me.name, hostUid: me.uid || null, createdAt: Date.now(), expireAt: expireIn(ROOM_TTL_MS), phase: 'lobby', drawn: [], lastDrawn: null, lastDrawnAt: null, players: { [me.uid || `host_${me.name}`]: { id: me.uid || `host_${me.name}`, name: me.name, uid: me.uid || null, joinedAt: Date.now(), card: [], marked: [], bingo: false } }, winner: null })
+          ref.set({ code: room, callerName: me.name, hostUid: me.uid || null, createdAt: Date.now(), hostSeen: Date.now(), expireAt: expireIn(ROOM_TTL_MS), phase: 'lobby', drawn: [], lastDrawn: null, lastDrawnAt: null, players: { [me.uid || `host_${me.name}`]: { id: me.uid || `host_${me.name}`, name: me.name, uid: me.uid || null, joinedAt: Date.now(), card: [], marked: [], bingo: false } }, winner: null })
             .catch((err) => setFsError(err.message));
         }
       },
@@ -1063,7 +1083,7 @@ function LeaderboardModal({ players, onClose, totalCalled, room }) {
                   <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                     <span style={{ fontSize: 15, fontWeight: 900, color: '#3c3c3c' }}>{p.name}</span>
                     {i === 0 && p.hits > 0 && <span style={{ fontSize: 14 }}>👑</span>}
-                    {p.bingo && <span style={{ fontSize: 9, fontWeight: 900, letterSpacing: '0.14em', padding: '2px 6px', borderRadius: 6, background: '#58cc02', color: '#ffffff' }}>BINGO!</span>}
+                    {p.bingo && <span style={{ fontSize: 9, fontWeight: 900, letterSpacing: '0.14em', padding: '2px 6px', borderRadius: 6, background: '#58cc02', color: '#ffffff' }}>{t.bingoCall}</span>}
                   </div>
                   <div style={{ height: 6, background: '#ececec', borderRadius: 999, overflow: 'hidden' }}>
                     <div style={{ width: `${pct * 100}%`, height: '100%', background: p.color, borderRadius: 999, transition: 'width 400ms ease' }} />
@@ -1295,7 +1315,7 @@ function CastScreen({ me, room, onExit }) {
   if (joinError) return (
     <ScreenShell>
       <div style={{ textAlign: 'center', padding: '20px 0' }}>
-        <div role="img" aria-label="Cara confusa" style={{ fontSize: 48, marginBottom: 12 }}>😕</div>
+        <div role="img" aria-label={t.confusedAlt} style={{ fontSize: 48, marginBottom: 12 }}>😕</div>
         <div style={{ fontSize: 20, fontWeight: 900, color: '#3c3c3c', marginBottom: 8 }}>{joinErrorTitle}</div>
         <div style={{ fontSize: 14, fontWeight: 700, color: '#7a7a7a', marginBottom: 24 }}>{joinError}</div>
         {joinCanRetry && <BigCta onClick={() => { setJoinError(null); setJoinAttempt(a => a + 1); }} style={{ marginBottom: 12 }}>{t.retry}</BigCta>}
@@ -1320,7 +1340,10 @@ function CastScreen({ me, room, onExit }) {
 
   const myPlayer = (session.players || {})[playerId];
 
-  if (session.phase === 'lobby') {
+  // host's tab gone (no heartbeat for ROOM_STALE_MS) → the room is over for guests too
+  const roomOk = roomAlive(session);
+
+  if (session.phase === 'lobby' && myPlayer && roomOk) {
     const lobbyPlayers = Object.values(session.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
     return (
       <ScreenShell>
@@ -1355,7 +1378,7 @@ function CastScreen({ me, room, onExit }) {
     );
   }
 
-  if (!myPlayer) return (
+  if (!myPlayer || !roomOk) return (
     <ScreenShell>
       <div style={{ textAlign: 'center', padding: '20px 0' }}>
         <div style={{ fontSize: 20, fontWeight: 900, color: '#3c3c3c', marginBottom: 8 }}>{t.roomEndedTitle}</div>
@@ -1496,17 +1519,17 @@ function CastCallout({ n, msg, onClose }) {
 
 
 // ---------- Room generation ----------
-const SESSION_TTL_MS = 4 * 60 * 60 * 1000; // sessions older than 4h are stale
+// Same idea for rooms: the host's tab writes `hostSeen` every HEARTBEAT_MS. A room whose host
+// went quiet for ROOM_STALE_MS (tab closed, phone off) is dead: joiners get "not found" and
+// the number can be reused. Keep in sync with isStale() in firestore.rules.
+const ROOM_STALE_MS = 3 * 60 * 1000;
+const roomAlive = (d) => !!d && Date.now() - (d.hostSeen || d.createdAt || 0) < ROOM_STALE_MS;
 
 async function generateUniqueRoom() {
   const snap = await db().collection("sessions").get();
-  const now = Date.now();
   const taken = new Set(
     snap.docs
-      .filter(d => {
-        const data = d.data();
-        return data.createdAt && (now - data.createdAt) < SESSION_TTL_MS;
-      })
+      .filter(d => roomAlive(d.data()))
       .map(d => parseInt(d.id, 10))
       .filter(n => n >= 1 && n <= 99)
   );
@@ -1600,9 +1623,32 @@ function App() {
 
   useEffect(() => {
     if (screen === 'welcome' || !name) return;
-    const id = setInterval(() => heartbeatName(name), HEARTBEAT_MS);
-    return () => clearInterval(id);
-  }, [screen, name]);
+    const beat = () => {
+      heartbeatName(name);
+      if (!room) return;
+      const ref = sessionRef(room);
+      if (screen === 'host') {
+        // host: keep the room alive, and drop guests who left the lobby without saying so
+        ref.get().then(snap => {
+          const d = snap.exists ? snap.data() : null;
+          if (!d || d.hostUid !== uid) return;
+          const upd = { hostSeen: Date.now() };
+          if (d.phase === 'lobby') Object.entries(d.players || {}).forEach(([id, p]) => {
+            if (id !== d.hostUid && Date.now() - (p.seen || p.joinedAt || 0) > ROOM_STALE_MS) upd[`players.${id}`] = firebase.firestore.FieldValue.delete();
+          });
+          return ref.update(upd);
+        }).catch(() => {});
+      } else if (screen === 'cast' && uid) {
+        // guest: "still here" (fails harmlessly while still pending approval)
+        ref.update({ [`players.${uid}.seen`]: Date.now() }).catch(() => {});
+      }
+    };
+    const id = setInterval(beat, HEARTBEAT_MS);
+    // background tabs throttle timers — refresh as soon as the tab is visible again
+    const onVis = () => { if (document.visibilityState === 'visible') beat(); };
+    document.addEventListener('visibilitychange', onVis);
+    return () => { clearInterval(id); document.removeEventListener('visibilitychange', onVis); };
+  }, [screen, name, room, uid]);
 
   // beforeunload: show confirmation dialog when in room
   useEffect(() => {
@@ -1631,18 +1677,17 @@ function App() {
         body: JSON.stringify(body),
       }).catch(() => {});
 
+      const DOCS = 'projects/nl-daubcard/databases/(default)/documents';
+      // document names inside a JSON body are raw (not URL-encoded): "names/joão" stays as is
+      const nameDel = n && sc !== 'welcome' ? [{ delete: `${DOCS}/names/${n.toLowerCase()}` }] : [];
       if (sc === 'host' && r) {
-        const writes = [{ delete: `projects/nl-daubcard/databases/(default)/documents/sessions/${r}` }];
-        if (n) writes.push({ delete: `projects/nl-daubcard/databases/(default)/documents/names/${encodeURIComponent(n.toLowerCase())}` });
-        send(`${BASE}:commit`, 'POST', { writes });
-      } else if (sc === 'cast' && r && u) {
-        send(`${BASE}/sessions/${r}?updateMask.fieldPaths=players.${u}`, 'PATCH',
-          { name: `projects/nl-daubcard/databases/(default)/documents/sessions/${r}`, fields: {} });
-        if (n) {
-          send(`${BASE}:commit`, 'POST', {
-            writes: [{ delete: `projects/nl-daubcard/databases/(default)/documents/names/${encodeURIComponent(n.toLowerCase())}` }],
-          });
+        send(`${BASE}:commit`, 'POST', { writes: [{ delete: `${DOCS}/sessions/${r}` }, ...nameDel] });
+      } else {
+        if (sc === 'cast' && r && u) {
+          send(`${BASE}/sessions/${r}?updateMask.fieldPaths=players.${u}&updateMask.fieldPaths=pending.${u}`, 'PATCH',
+            { name: `${DOCS}/sessions/${r}`, fields: {} });
         }
+        if (nameDel.length) send(`${BASE}:commit`, 'POST', { writes: nameDel });
       }
     };
     window.addEventListener('pagehide', cleanup);
@@ -1689,7 +1734,7 @@ function App() {
     const padded = String(r).padStart(2, '0');
     try {
       const snap = await sessionRef(padded).get();
-      if (!snap.exists) { setJoinError(t.joinRoomNotFound); return; }
+      if (!snap.exists || !roomAlive(snap.data())) { setJoinError(t.joinRoomNotFound); return; }
       setRoom(padded);
       setScreen('cast');
     } catch (_) {

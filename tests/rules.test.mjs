@@ -34,8 +34,12 @@ beforeEach(async () => {
     await setDoc(doc(db, 'users/alice'), { uid: 'alice', firstSeen: NOW, lastSeen: NOW, sessionCount: 1 });
     await setDoc(doc(db, 'names/alice'), { uid: 'alice', name: 'Alice', lastActive: NOW });
     await setDoc(doc(db, 'names/oldie'), { uid: 'alice', name: 'Oldie', lastActive: NOW - HOUR });
+    await setDoc(doc(db, 'names/quiet'), { uid: 'alice', name: 'Quiet', lastActive: Date.now() - 4 * 60 * 1000 });   // tab closed, no heartbeat for 4 min
+    await setDoc(doc(db, 'names/recent'), { uid: 'alice', name: 'Recent', lastActive: Date.now() - 60 * 1000 });
     await setDoc(doc(db, 'sessions/42'), room('host', { phase: 'playing', drawn: [1, 2, 3, 30], players: { host: player('host', 'Host'), alice: player('alice', 'Alice') } }));
     await setDoc(doc(db, 'sessions/77'), room('host', { code: '77', createdAt: NOW - 5 * HOUR }));
+    await setDoc(doc(db, 'sessions/55'), room('host', { code: '55', createdAt: NOW - HOUR, hostSeen: Date.now() - 4 * 60 * 1000 }));   // host tab closed
+    await setDoc(doc(db, 'sessions/66'), room('host', { code: '66', createdAt: NOW - HOUR, hostSeen: Date.now() - 30 * 1000 }));      // long game, host alive
   });
 });
 
@@ -84,6 +88,10 @@ test('names: optional expireAt (TTL) must be a timestamp', async () => {
 test('names: cannot steal an active name, can take an expired one', async () => {
   await assertFails(setDoc(doc(as('bob'), 'names/alice'), { uid: 'bob', name: 'Alice', lastActive: NOW }));
   await assertSucceeds(setDoc(doc(as('bob'), 'names/oldie'), { uid: 'bob', name: 'Oldie', lastActive: NOW }));
+});
+test('names: freed after 3 min without heartbeat', async () => {
+  await assertSucceeds(setDoc(doc(as('bob'), 'names/quiet'), { uid: 'bob', name: 'Quiet', lastActive: Date.now() }));
+  await assertFails(setDoc(doc(as('bob'), 'names/recent'), { uid: 'bob', name: 'Recent', lastActive: Date.now() }));
 });
 test('names: only the owner releases or heartbeats', async () => {
   await assertFails(deleteDoc(doc(as('bob'), 'names/alice')));
@@ -141,8 +149,13 @@ test('sessions: host runs the game; only host deletes an active room', async () 
   await assertFails(deleteDoc(doc(as('alice'), 'sessions/42')));
   await assertSucceeds(deleteDoc(doc(as('host'), 'sessions/42')));
 });
-test('sessions: stale room (>4h) can be reclaimed by a new host', async () => {
+test('sessions: stale room can be reclaimed by a new host', async () => {
   await assertSucceeds(setDoc(doc(as('bob'), 'sessions/77'), room('bob', { code: '77' })));
+});
+test('sessions: room is dead 3 min after the last host heartbeat, alive while it beats', async () => {
+  await assertSucceeds(setDoc(doc(as('bob'), 'sessions/55'), room('bob', { code: '55' })));
+  await assertFails(setDoc(doc(as('bob'), 'sessions/66'), room('bob', { code: '66' })));
+  await assertSucceeds(updateDoc(doc(as('host'), 'sessions/66'), { hostSeen: Date.now() }));
 });
 test('sessions: active room cannot be overwritten by another user', async () => {
   await assertFails(setDoc(doc(as('bob'), 'sessions/42'), room('bob')));
