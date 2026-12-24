@@ -243,7 +243,7 @@ const bBeans = Array.from({ length: 18 }, (_, i) => el('div', 'abs', B));
 const bQ = el('div', 'cap', B, '<h1>E se o bingo<br>evoluísse? 🤔</h1>'); bQ.style.top = '760px';
 const bLogo = el('div', 'abs', B, `
   <div style="text-align:center">
-    <div style="font-size:190px;font-weight:900;letter-spacing:-0.02em;line-height:1"><span style="color:#58cc02">Daub</span><span style="color:#1cb0f6">Card</span></div>
+    <div style="font-size:190px;font-weight:900;color:#3c3c3c;letter-spacing:-0.035em;line-height:1">DaubCard</div>
     <div style="font-size:54px;font-weight:800;color:#6b6b6b;margin-top:26px">O bingo raiz, agora no celular 📱</div>
   </div>`);
 bLogo.style.cssText += 'left:0;right:0;top:730px;';
@@ -526,7 +526,7 @@ const STEPS = [['1', 'Crie uma sala', '#58cc02', '#46a302'], ['2', 'Mande o cód
 const steps = STEPS.map(([n, txt, c, d], i) => { const s = el('div', 'step', F, `<div class="n" style="background:${c};box-shadow:0 8px 0 ${d}">${n}</div><div class="t">${txt}</div>`); s.style.borderColor = c; s.style.color = d; s.querySelector('.t').style.color = '#3c3c3c'; s.style.top = (470 + i * 240) + 'px'; return s; });
 const url = el('div', 'pill', F, 'n2t-daubcard.web.app'); url.style.cssText += 'top:1280px;font-size:72px;color:#fff;background:#58cc02;padding:34px 60px;box-shadow:0 14px 0 #46a302;';
 const tags = el('div', 'pill', F, 'Grátis · Sem instalar · PT · EN · ES'); tags.style.cssText += 'top:1490px;font-size:44px;color:#6b6b6b;';
-const brand = el('div', 'abs', F, '<div style="text-align:center"><div style="font-size:96px;font-weight:900;line-height:1"><span style="color:#58cc02">Daub</span><span style="color:#1cb0f6">Card</span></div><div style="font-size:36px;font-weight:900;color:#afafaf;letter-spacing:0.14em;margin-top:14px">POR N2T CONSULTANCY</div></div>');
+const brand = el('div', 'abs', F, '<div style="text-align:center"><div style="font-size:96px;font-weight:900;color:#3c3c3c;letter-spacing:-0.035em;line-height:1">DaubCard</div><div style="display:flex;align-items:center;justify-content:center;gap:26px;margin-top:31.200000000000003px"><span style="width:62.400000000000006px;height:5.2px;background:#e5e5e5;border-radius:5.2px"></span><span style="font-size:31.200000000000003px;font-weight:900;color:#7a7a7a;letter-spacing:0.22em;text-transform:uppercase;white-space:nowrap">Por N2T Consultoria</span><span style="width:62.400000000000006px;height:5.2px;background:#e5e5e5;border-radius:5.2px"></span></div></div>');
 brand.style.cssText += 'left:0;right:0;top:1640px;';
 
 function renderF(t) {
@@ -548,7 +548,7 @@ const G = el('div', 'scene'); G.style.background = '#f7fafc'; G.style.zIndex = '
 const gTitle = el('div', 'cap', G, '<h1>Aponte a câmera 📷</h1><p>e jogue agora mesmo</p>'); gTitle.style.top = '150px';
 const qr = el('div', 'qrcard', G, QR_SVG); qr.style.top = '470px';
 const gUrl = el('div', 'pill', G, 'n2t-daubcard.web.app'); gUrl.style.cssText += 'top:1300px;font-size:64px;color:#fff;background:#58cc02;padding:30px 56px;box-shadow:0 12px 0 #46a302;';
-const gBrand = el('div', 'abs', G, '<div style="text-align:center"><div style="font-size:96px;font-weight:900;line-height:1"><span style="color:#58cc02">Daub</span><span style="color:#1cb0f6">Card</span></div><div style="font-size:36px;font-weight:900;color:#afafaf;letter-spacing:0.14em;margin-top:14px">POR N2T CONSULTANCY</div></div>');
+const gBrand = el('div', 'abs', G, '<div style="text-align:center"><div style="font-size:96px;font-weight:900;color:#3c3c3c;letter-spacing:-0.035em;line-height:1">DaubCard</div><div style="display:flex;align-items:center;justify-content:center;gap:26px;margin-top:31.200000000000003px"><span style="width:62.400000000000006px;height:5.2px;background:#e5e5e5;border-radius:5.2px"></span><span style="font-size:31.200000000000003px;font-weight:900;color:#7a7a7a;letter-spacing:0.22em;text-transform:uppercase;white-space:nowrap">Por N2T Consultoria</span><span style="width:62.400000000000006px;height:5.2px;background:#e5e5e5;border-radius:5.2px"></span></div></div>');
 gBrand.style.cssText += 'left:0;right:0;top:1580px;';
 
 function renderG(t) {
