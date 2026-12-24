@@ -63,33 +63,7 @@ function playFx(type) {
       o.start(ctx.currentTime + start);
       o.stop(ctx.currentTime + start + dur + 0.05);
     };
-    if (type === 'ad') {
-      buzz([150, 80, 150, 80, 150]);
-      play(523, 0,    0.12, 0.22, 'sawtooth');
-      play(659, 0.12, 0.12, 0.22, 'sawtooth');
-      play(784, 0.24, 0.12, 0.22, 'sawtooth');
-      play(1047,0.36, 0.30, 0.28, 'sawtooth');
-    } else if (type === 'triviaReady') {
-      buzz([100, 50, 100, 50, 300]);
-      play(220, 0,    0.18, 0.30, 'square');
-      play(293, 0.22, 0.18, 0.30, 'square');
-      play(440, 0.44, 0.40, 0.35, 'square');
-    } else if (type === 'triviaStart') {
-      buzz([50]);
-      play(880, 0,    0.07, 0.20, 'sine');
-      play(660, 0.08, 0.07, 0.20, 'sine');
-    } else if (type === 'triviaCorrect') {
-      buzz([50, 30, 50, 30, 200]);
-      play(523, 0,    0.10, 0.28, 'sine');
-      play(659, 0.11, 0.10, 0.28, 'sine');
-      play(784, 0.22, 0.10, 0.28, 'sine');
-      play(1047,0.33, 0.28, 0.32, 'sine');
-    } else if (type === 'triviaWrong') {
-      buzz([400]);
-      play(440, 0,    0.22, 0.28, 'sawtooth');
-      play(349, 0.24, 0.22, 0.28, 'sawtooth');
-      play(294, 0.48, 0.35, 0.28, 'sawtooth');
-    } else if (type === 'number') {
+    if (type === 'number') {
       buzz([60]);
       play(660, 0,    0.07, 0.20, 'sine');
       play(880, 0.08, 0.18, 0.22, 'sine');
@@ -170,18 +144,6 @@ const TRANSLATIONS = {
     joinRoom: 'Join Room',
     createDesc: 'Create a new room and share the code with your friends.',
     joinDesc: 'Join an existing room using the 2-digit code.',
-    triviaStartQuestion: 'Start Question →',
-    triviaGuestWaiting: 'Host is preparing the question…',
-    triviaWaitingAnswer: 'Waiting for {name} to answer…',
-    triviaWaitingContinue: 'Waiting for host to continue…',
-    triviaYourTurn: "It's your turn!",
-    triviaCorrect: 'Correct! 🎉',
-    triviaWrong: 'Wrong! 😅',
-    triviaTimeout: "Time's up! ⏰",
-    triviaClose: 'Continue',
-    triviaPoints: 'ACERTOS',
-    triviaPodiumTitle: 'TRIVIA RANKING',
-    triviaPodiumSubtitle: 'Who got the most right?',
   },
   pt: {
     nameLabel: 'NOME',
@@ -254,18 +216,6 @@ const TRANSLATIONS = {
     joinRoom: 'Entrar na Sala',
     createDesc: 'Crie uma nova sala e compartilhe o código com seus amigos.',
     joinDesc: 'Entre em uma sala existente usando o código de 2 dígitos.',
-    triviaStartQuestion: 'Iniciar Pergunta →',
-    triviaGuestWaiting: 'O host está preparando a pergunta…',
-    triviaWaitingAnswer: 'Aguardando {name} responder…',
-    triviaWaitingContinue: 'Aguardando o host continuar…',
-    triviaYourTurn: 'É a sua vez!',
-    triviaCorrect: 'Correto! 🎉',
-    triviaWrong: 'Errado! 😅',
-    triviaTimeout: 'Tempo esgotado! ⏰',
-    triviaClose: 'Continuar',
-    triviaPoints: 'ACERTOS',
-    triviaPodiumTitle: 'RANKING DE TRIVIA',
-    triviaPodiumSubtitle: 'Quem mais acertou?',
   },
   es: {
     nameLabel: 'NOMBRE',
@@ -338,18 +288,6 @@ const TRANSLATIONS = {
     joinRoom: 'Entrar a la Sala',
     createDesc: 'Crea una nueva sala y comparte el código con tus amigos.',
     joinDesc: 'Únete a una sala existente usando el código de 2 dígitos.',
-    triviaStartQuestion: 'Iniciar Pregunta →',
-    triviaGuestWaiting: 'El host está preparando la pregunta…',
-    triviaWaitingAnswer: 'Esperando respuesta de {name}…',
-    triviaWaitingContinue: 'Esperando que el host continúe…',
-    triviaYourTurn: '¡Es tu turno!',
-    triviaCorrect: '¡Correcto! 🎉',
-    triviaWrong: '¡Incorrecto! 😅',
-    triviaTimeout: '¡Tiempo agotado! ⏰',
-    triviaClose: 'Continuar',
-    triviaPoints: 'ACERTOS',
-    triviaPodiumTitle: 'RANKING DE TRIVIA',
-    triviaPodiumSubtitle: '¿Quién acertó más?',
   },
 };
 
@@ -413,212 +351,6 @@ function pickHostLine(exclude, lang) {
   const pool = lines.filter(x => x !== exclude);
   return pool[Math.floor(Math.random() * pool.length)] || lines[0];
 }
-
-// ---------- Trivia Question Bank ----------
-const TRIVIA_QUESTIONS = {
-  en: [
-      { q: "What color is the 'black box' on commercial aircraft?", opts: ['Black', 'Blue', 'Orange', 'Fluorescent green'], ans: 2 },
-      { q: 'In which country was dictator Adolf Hitler born?', opts: ['Germany', 'Austria', 'Poland', 'Hungary'], ans: 1 },
-      { q: 'Which of these animals is NOT a bird?', opts: ['Penguin', 'Ostrich', 'Bat', 'Emu'], ans: 2 },
-      { q: 'How long does a day on Venus last?', opts: ['24 hours', '10 hours', 'Longer than a year on Venus', '30 days'], ans: 2 },
-      { q: 'Which country has the most time zones in the world?', opts: ['Russia', 'USA', 'China', 'France'], ans: 3 },
-      { q: "Where is the 'Sea of Tranquility'?", opts: ['In the Indian Ocean', 'On the Moon', 'In Antarctica', 'In Egypt'], ans: 1 },
-      { q: 'What is the natural color of a female peacock?', opts: ['Bright blue', 'Metallic green', 'Gray or brown', 'White'], ans: 2 },
-      { q: 'What happens if you put a grape in the microwave?', opts: ['It turns into a raisin', 'It explodes into plasma', "It doesn't heat up", 'It melts'], ans: 1 },
-      { q: 'What was the original color of the Statue of Liberty?', opts: ['Green', 'Gold', 'Copper (like a coin)', 'White'], ans: 2 },
-      { q: 'How many stomachs does a cow have?', opts: ['1', '2', '3', '4'], ans: 0 },
-      { q: 'Which of these is NOT one of the Three Musketeers?', opts: ['Athos', 'Porthos', "D'Artagnan", 'Aramis'], ans: 2 },
-      { q: 'Where did the original French Fries come from?', opts: ['France', 'Belgium', 'USA', 'England'], ans: 1 },
-      { q: 'What is the only animal that cannot jump?', opts: ['Rhinoceros', 'Elephant', 'Hippopotamus', 'Sloth'], ans: 1 },
-      { q: 'What grows on a cashew tree?', opts: ['Only the cashew fruit', 'Cashew fruit and the nut', 'Only the nut', 'Cashew fruit and mango'], ans: 1 },
-      { q: "What does 'Avatar' mean originally in Sanskrit?", opts: ['Profile', 'Descent of a god', 'Blue warrior', 'Soul'], ans: 1 },
-      { q: 'How many hearts does an earthworm have?', opts: ['1', '2', '5', 'None'], ans: 2 },
-      { q: 'What is the capital of Morocco?', opts: ['Casablanca', 'Marrakech', 'Rabat', 'Cairo'], ans: 2 },
-      { q: "What is 'Pneumonoultramicroscopicsilicovolcanoconiosis'?", opts: ['A volcano', 'A lung disease', 'A type of soil', 'A dinosaur'], ans: 1 },
-      { q: 'Which historical figure survived 638 assassination attempts?', opts: ['Winston Churchill', 'Fidel Castro', 'Queen Elizabeth II', 'Stalin'], ans: 1 },
-      { q: 'The Panama hat is originally from which country?', opts: ['Panama', 'Ecuador', 'Mexico', 'Brazil'], ans: 1 },
-      { q: 'Which metal is liquid at room temperature?', opts: ['Lead', 'Mercury', 'Aluminum', 'Copper'], ans: 1 },
-      { q: 'Who painted the ceiling of the Sistine Chapel?', opts: ['Leonardo da Vinci', 'Michelangelo', 'Donatello', 'Raphael'], ans: 1 },
-      { q: 'Which of these animals has pink milk?', opts: ['Elephant', 'Hippopotamus', 'Pig', 'Whale'], ans: 1 },
-      { q: 'How many teeth does a mosquito have?', opts: ['None', '2', '32', '47'], ans: 3 },
-      { q: 'Where was sushi invented?', opts: ['Japan', 'China', 'Korea', 'Vietnam'], ans: 1 },
-      { q: 'What is the largest island in the world?', opts: ['Australia', 'Greenland', 'Madagascar', 'Iceland'], ans: 1 },
-      { q: 'Who invented the bra?', opts: ['Leonardo da Vinci', 'Mary Phelps Jacob', 'Coco Chanel', 'Isaac Newton'], ans: 1 },
-      { q: 'What is the fastest animal in the world on land?', opts: ['Cheetah', 'Antelope', 'Lion', 'Horse'], ans: 0 },
-      { q: "What is the 'Midnight Sun'?", opts: ['An eclipse', 'A polar phenomenon', 'A shooting star', 'A desert'], ans: 1 },
-      { q: 'Which of these is NOT one of the Seven Dwarfs?', opts: ['Sleepy', 'Grumpy', 'Glutton', 'Doc'], ans: 2 },
-      { q: 'What ingredient is essential to make a meringue?', opts: ['Egg yolk', 'Egg white', 'Condensed milk', 'Flour'], ans: 1 },
-      { q: "In which city is the original 'Manneken Pis' statue?", opts: ['Paris', 'Brussels', 'Berlin', 'Amsterdam'], ans: 1 },
-      { q: 'What is the tallest mountain in the world from base to top?', opts: ['Everest', 'Mauna Kea', 'K2', 'Mount Fuji'], ans: 1 },
-      { q: "Who wrote 'Don Quixote'?", opts: ['Shakespeare', 'Machado de Assis', 'Miguel de Cervantes', 'Dante Alighieri'], ans: 2 },
-      { q: "Which chemical element has the symbol 'Au'?", opts: ['Silver', 'Gold', 'Copper', 'Aluminum'], ans: 1 },
-      { q: "How many years did the Hundred Years' War last?", opts: ['100', '99', '116', '150'], ans: 2 },
-      { q: "What is 'Thyme'?", opts: ['A bird', 'An herb', 'A fish', 'A mineral'], ans: 1 },
-      { q: 'What is the largest animal that has ever lived on Earth?', opts: ['Megalodon', 'Blue whale', 'Tyrannosaurus Rex', 'Mammoth'], ans: 1 },
-      { q: "Which city is known as the 'Eternal City'?", opts: ['Athens', 'Rome', 'Jerusalem', 'Cairo'], ans: 1 },
-      { q: 'How many colors does a rainbow have?', opts: ['5', '6', '7', '8'], ans: 2 },
-      { q: 'Who discovered penicillin?', opts: ['Albert Einstein', 'Alexander Fleming', 'Marie Curie', 'Louis Pasteur'], ans: 1 },
-      { q: 'Which of these countries does NOT have an army?', opts: ['Costa Rica', 'Brazil', 'Israel', 'North Korea'], ans: 0 },
-      { q: 'What is the official language of Angola?', opts: ['French', 'English', 'Portuguese', 'Spanish'], ans: 2 },
-      { q: "Who is the author of 'The Little Prince'?", opts: ['Monteiro Lobato', 'Saint-Exupéry', 'Ziraldo', 'J.K. Rowling'], ans: 1 },
-      { q: 'In what year did man first walk on the Moon?', opts: ['1965', '1969', '1972', '1959'], ans: 1 },
-      { q: 'What is the longest bone in the human body?', opts: ['Radius', 'Femur', 'Tibia', 'Rib'], ans: 1 },
-      { q: "What does 'Entomology' study?", opts: ['Insects', 'Fish', 'Birds', 'Reptiles'], ans: 0 },
-      { q: 'What is the name of the phobia of spiders?', opts: ['Claustrophobia', 'Arachnophobia', 'Acrophobia', 'Agoraphobia'], ans: 1 },
-      { q: "Which planet is known as the 'Red Planet'?", opts: ['Jupiter', 'Mars', 'Venus', 'Saturn'], ans: 1 },
-      { q: 'Where was navigator Christopher Columbus born?', opts: ['Spain', 'Portugal', 'Italy', 'France'], ans: 2 },
-  ],
-  pt: [
-      { q: "Qual é a cor da 'caixa-preta' dos aviões comerciais?", opts: ['Preta', 'Azul', 'Laranja', 'Verde fluorescente'], ans: 2 },
-      { q: 'Em qual país nasceu o ditador Adolf Hitler?', opts: ['Alemanha', 'Áustria', 'Polônia', 'Hungria'], ans: 1 },
-      { q: 'Qual destes animais NÃO é um pássaro?', opts: ['Pinguim', 'Avestruz', 'Morcego', 'Emu'], ans: 2 },
-      { q: 'Quanto tempo dura um dia em Vênus?', opts: ['24 horas', '10 horas', 'Mais que um ano em Vênus', '30 dias'], ans: 2 },
-      { q: 'Qual é o país com mais fusos horários no mundo?', opts: ['Rússia', 'EUA', 'China', 'França'], ans: 3 },
-      { q: "Onde fica o 'Mar da Tranquilidade'?", opts: ['No Oceano Índico', 'Na Lua', 'Na Antártida', 'No Egito'], ans: 1 },
-      { q: 'Qual é a cor natural da fêmea do pavão?', opts: ['Azul brilhante', 'Verde metálico', 'Cinza ou marrom', 'Branca'], ans: 2 },
-      { q: 'O que acontece se você colocar uma uva no micro-ondas?', opts: ['Ela vira passa', 'Ela explode em plasma', 'Ela não esquenta', 'Ela derrete'], ans: 1 },
-      { q: 'Qual era a cor original da Estátua da Liberdade?', opts: ['Verde', 'Dourada', 'Cobre (tipo uma moeda)', 'Branca'], ans: 2 },
-      { q: 'Quantos estômagos tem uma vaca?', opts: ['1', '2', '3', '4'], ans: 0 },
-      { q: 'Qual destes nomes NÃO faz parte dos três mosqueteiros?', opts: ['Athos', 'Porthos', "D'Artagnan", 'Aramis'], ans: 2 },
-      { q: 'De onde veio a batata frita original (French Fries)?', opts: ['França', 'Bélgica', 'EUA', 'Inglaterra'], ans: 1 },
-      { q: 'Qual é o único animal que não consegue pular?', opts: ['Rinoceronte', 'Elefante', 'Hipopótamo', 'Preguiça'], ans: 1 },
-      { q: "Qual fruto dá em uma árvore chamada 'Cajueiro'?", opts: ['Apenas o Caju', 'Caju e a Castanha', 'Apenas a Castanha', 'Caju e Manga'], ans: 1 },
-      { q: "O que o termo 'Avatar' significa originalmente no sânscrito?", opts: ['Perfil', 'Descida de um deus', 'Guerreiro azul', 'Alma'], ans: 1 },
-      { q: 'Quantos corações tem uma minhoca?', opts: ['1', '2', '5', 'Nenhum'], ans: 2 },
-      { q: 'Qual a capital do Marrocos?', opts: ['Casablanca', 'Marraquexe', 'Rabat', 'Cairo'], ans: 2 },
-      { q: "O que é um 'Pneumoultramicroscopicsilicovolcanoconiótico'?", opts: ['Um vulcão', 'Uma doença pulmonar', 'Um tipo de solo', 'Um dinossauro'], ans: 1 },
-      { q: 'Qual personagem histórico sobreviveu a 638 tentativas de assassinato?', opts: ['Winston Churchill', 'Fidel Castro', 'Rainha Elizabeth II', 'Stalin'], ans: 1 },
-      { q: "O 'Panamá' (chapéu) é originário de qual país?", opts: ['Panamá', 'Equador', 'México', 'Brasil'], ans: 1 },
-      { q: 'Qual é o metal que é líquido em temperatura ambiente?', opts: ['Chumbo', 'Mercúrio', 'Alumínio', 'Cobre'], ans: 1 },
-      { q: 'Quem pintou o teto da Capela Sistina?', opts: ['Leonardo da Vinci', 'Michelangelo', 'Donatello', 'Rafael'], ans: 1 },
-      { q: 'Qual destes animais tem leite cor-de-rosa?', opts: ['Elefante', 'Hipopótamo', 'Porco', 'Baleia'], ans: 1 },
-      { q: 'Quantos dentes tem um mosquito?', opts: ['Nenhum', '2', '32', '47'], ans: 3 },
-      { q: 'Onde o sushi foi inventado?', opts: ['Japão', 'China', 'Coreia', 'Vietnã'], ans: 1 },
-      { q: 'Qual a maior ilha do mundo?', opts: ['Austrália', 'Groenlândia', 'Madagascar', 'Islândia'], ans: 1 },
-      { q: 'Quem inventou o sutiã?', opts: ['Leonardo da Vinci', 'Mary Phelps Jacob', 'Coco Chanel', 'Isaac Newton'], ans: 1 },
-      { q: 'Qual o animal mais rápido do mundo (em terra)?', opts: ['Guepardo', 'Antílope', 'Leão', 'Cavalo'], ans: 0 },
-      { q: "O que é o 'Sol da Meia-Noite'?", opts: ['Um eclipse', 'Um fenômeno nos polos', 'Uma estrela cadente', 'Um deserto'], ans: 1 },
-      { q: 'Qual destes NÃO é um dos sete anões?', opts: ['Soneca', 'Dunga', 'Guloso', 'Mestre'], ans: 2 },
-      { q: 'Qual ingrediente é essencial para fazer um merengue?', opts: ['Gema de ovo', 'Clara de ovo', 'Leite condensado', 'Farinha'], ans: 1 },
-      { q: "Em qual cidade fica a estátua original do 'Manneken Pis'?", opts: ['Paris', 'Bruxelas', 'Berlim', 'Amsterdã'], ans: 1 },
-      { q: 'Qual é a montanha mais alta do mundo (da base ao topo)?', opts: ['Everest', 'Mauna Kea', 'K2', 'Monte Fuji'], ans: 1 },
-      { q: "Quem escreveu 'Dom Quixote'?", opts: ['Shakespeare', 'Machado de Assis', 'Miguel de Cervantes', 'Dante Alighieri'], ans: 2 },
-      { q: "Qual elemento químico tem o símbolo 'Au'?", opts: ['Prata', 'Ouro', 'Cobre', 'Alumínio'], ans: 1 },
-      { q: 'Quantos anos durou a Guerra dos Cem Anos?', opts: ['100', '99', '116', '150'], ans: 2 },
-      { q: "O que é um 'Tomilho'?", opts: ['Um pássaro', 'Uma erva', 'Um peixe', 'Um mineral'], ans: 1 },
-      { q: 'Qual o maior animal que já existiu na Terra?', opts: ['Megalodonte', 'Baleia-azul', 'Tiranossauro Rex', 'Mamute'], ans: 1 },
-      { q: "Qual cidade é conhecida como a 'Cidade Eterna'?", opts: ['Atenas', 'Roma', 'Jerusalém', 'Cairo'], ans: 1 },
-      { q: 'Quantas cores tem o arco-íris?', opts: ['5', '6', '7', '8'], ans: 2 },
-      { q: 'Quem descobriu a penicilina?', opts: ['Albert Einstein', 'Alexander Fleming', 'Marie Curie', 'Louis Pasteur'], ans: 1 },
-      { q: 'Qual destes países NÃO possui exército?', opts: ['Costa Rica', 'Brasil', 'Israel', 'Coreia do Norte'], ans: 0 },
-      { q: 'Qual a língua oficial de Angola?', opts: ['Francês', 'Inglês', 'Português', 'Espanhol'], ans: 2 },
-      { q: "Quem é o autor de 'O Pequeno Príncipe'?", opts: ['Monteiro Lobato', 'Saint-Exupéry', 'Ziraldo', 'J.K. Rowling'], ans: 1 },
-      { q: 'Em que ano o homem pisou na Lua pela primeira vez?', opts: ['1965', '1969', '1972', '1959'], ans: 1 },
-      { q: 'Qual é o osso mais longo do corpo humano?', opts: ['Rádio', 'Fêmur', 'Tíbia', 'Costela'], ans: 1 },
-      { q: "O que estuda a 'Entomologia'?", opts: ['Insetos', 'Peixes', 'Aves', 'Répteis'], ans: 0 },
-      { q: 'Qual o nome da fobia de aranhas?', opts: ['Claustrofobia', 'Aracnofobia', 'Acrofobia', 'Agorafobia'], ans: 1 },
-      { q: "Qual planeta é conhecido como o 'Planeta Vermelho'?", opts: ['Júpiter', 'Marte', 'Vênus', 'Saturno'], ans: 1 },
-      { q: 'Onde nasceu o navegador Cristóvão Colombo?', opts: ['Espanha', 'Portugal', 'Itália', 'França'], ans: 2 },
-  ],
-  es: [
-      { q: "¿De qué color es la 'caja negra' de los aviones comerciales?", opts: ['Negra', 'Azul', 'Naranja', 'Verde fluorescente'], ans: 2 },
-      { q: '¿En qué país nació el dictador Adolf Hitler?', opts: ['Alemania', 'Austria', 'Polonia', 'Hungría'], ans: 1 },
-      { q: '¿Cuál de estos animales NO es un pájaro?', opts: ['Pingüino', 'Avestruz', 'Murciélago', 'Emú'], ans: 2 },
-      { q: '¿Cuánto dura un día en Venus?', opts: ['24 horas', '10 horas', 'Más que un año en Venus', '30 días'], ans: 2 },
-      { q: '¿Qué país tiene más husos horarios en el mundo?', opts: ['Rusia', 'EE.UU.', 'China', 'Francia'], ans: 3 },
-      { q: "¿Dónde está el 'Mar de la Tranquilidad'?", opts: ['En el Océano Índico', 'En la Luna', 'En la Antártida', 'En Egipto'], ans: 1 },
-      { q: '¿Cuál es el color natural de la pava real?', opts: ['Azul brillante', 'Verde metálico', 'Gris o marrón', 'Blanca'], ans: 2 },
-      { q: '¿Qué pasa si metes una uva al microondas?', opts: ['Se convierte en pasa', 'Explota en plasma', 'No se calienta', 'Se derrite'], ans: 1 },
-      { q: '¿Cuál era el color original de la Estatua de la Libertad?', opts: ['Verde', 'Dorada', 'Cobre (como una moneda)', 'Blanca'], ans: 2 },
-      { q: '¿Cuántos estómagos tiene una vaca?', opts: ['1', '2', '3', '4'], ans: 0 },
-      { q: '¿Cuál de estos NO es uno de los tres mosqueteros?', opts: ['Athos', 'Porthos', "D'Artagnan", 'Aramis'], ans: 2 },
-      { q: '¿De dónde vienen las papas fritas originales (French Fries)?', opts: ['Francia', 'Bélgica', 'EE.UU.', 'Inglaterra'], ans: 1 },
-      { q: '¿Cuál es el único animal que no puede saltar?', opts: ['Rinoceronte', 'Elefante', 'Hipopótamo', 'Perezoso'], ans: 1 },
-      { q: '¿Qué fruto da el árbol del anacardo?', opts: ['Solo el marañón', 'El marañón y la nuez', 'Solo la nuez', 'Marañón y mango'], ans: 1 },
-      { q: "¿Qué significa el término 'Avatar' en sánscrito?", opts: ['Perfil', 'Descenso de un dios', 'Guerrero azul', 'Alma'], ans: 1 },
-      { q: '¿Cuántos corazones tiene una lombriz?', opts: ['1', '2', '5', 'Ninguno'], ans: 2 },
-      { q: '¿Cuál es la capital de Marruecos?', opts: ['Casablanca', 'Marrakech', 'Rabat', 'El Cairo'], ans: 2 },
-      { q: "¿Qué es la 'Pneumonoultramicroscopicsilicovolcanoconiosis'?", opts: ['Un volcán', 'Una enfermedad pulmonar', 'Un tipo de suelo', 'Un dinosaurio'], ans: 1 },
-      { q: '¿Qué personaje histórico sobrevivió 638 intentos de asesinato?', opts: ['Winston Churchill', 'Fidel Castro', 'Reina Isabel II', 'Stalin'], ans: 1 },
-      { q: '¿El sombrero Panamá es originario de qué país?', opts: ['Panamá', 'Ecuador', 'México', 'Brasil'], ans: 1 },
-      { q: '¿Cuál es el metal líquido a temperatura ambiente?', opts: ['Plomo', 'Mercurio', 'Aluminio', 'Cobre'], ans: 1 },
-      { q: '¿Quién pintó el techo de la Capilla Sixtina?', opts: ['Leonardo da Vinci', 'Miguel Ángel', 'Donatello', 'Rafael'], ans: 1 },
-      { q: '¿Cuál de estos animales tiene leche rosada?', opts: ['Elefante', 'Hipopótamo', 'Cerdo', 'Ballena'], ans: 1 },
-      { q: '¿Cuántos dientes tiene un mosquito?', opts: ['Ninguno', '2', '32', '47'], ans: 3 },
-      { q: '¿Dónde fue inventado el sushi?', opts: ['Japón', 'China', 'Corea', 'Vietnam'], ans: 1 },
-      { q: '¿Cuál es la isla más grande del mundo?', opts: ['Australia', 'Groenlandia', 'Madagascar', 'Islandia'], ans: 1 },
-      { q: '¿Quién inventó el sostén?', opts: ['Leonardo da Vinci', 'Mary Phelps Jacob', 'Coco Chanel', 'Isaac Newton'], ans: 1 },
-      { q: '¿Cuál es el animal más rápido del mundo en tierra?', opts: ['Guepardo', 'Antílope', 'León', 'Caballo'], ans: 0 },
-      { q: "¿Qué es el 'Sol de Medianoche'?", opts: ['Un eclipse', 'Un fenómeno polar', 'Una estrella fugaz', 'Un desierto'], ans: 1 },
-      { q: '¿Cuál de estos NO es uno de los siete enanitos?', opts: ['Dormilón', 'Gruñón', 'Glotón', 'Sabio'], ans: 2 },
-      { q: '¿Qué ingrediente es esencial para un merengue?', opts: ['Yema de huevo', 'Clara de huevo', 'Leche condensada', 'Harina'], ans: 1 },
-      { q: "¿En qué ciudad está la estatua original del 'Manneken Pis'?", opts: ['París', 'Bruselas', 'Berlín', 'Ámsterdam'], ans: 1 },
-      { q: '¿Cuál es la montaña más alta del mundo de la base a la cima?', opts: ['Everest', 'Mauna Kea', 'K2', 'Monte Fuji'], ans: 1 },
-      { q: "¿Quién escribió 'Don Quijote'?", opts: ['Shakespeare', 'Machado de Assis', 'Miguel de Cervantes', 'Dante Alighieri'], ans: 2 },
-      { q: "¿Qué elemento químico tiene el símbolo 'Au'?", opts: ['Plata', 'Oro', 'Cobre', 'Aluminio'], ans: 1 },
-      { q: '¿Cuántos años duró la Guerra de los Cien Años?', opts: ['100', '99', '116', '150'], ans: 2 },
-      { q: "¿Qué es el 'Tomillo'?", opts: ['Un pájaro', 'Una hierba', 'Un pez', 'Un mineral'], ans: 1 },
-      { q: '¿Cuál es el animal más grande que ha existido en la Tierra?', opts: ['Megalodón', 'Ballena azul', 'Tiranosaurio Rex', 'Mamut'], ans: 1 },
-      { q: "¿Qué ciudad es conocida como la 'Ciudad Eterna'?", opts: ['Atenas', 'Roma', 'Jerusalén', 'El Cairo'], ans: 1 },
-      { q: '¿Cuántos colores tiene el arcoíris?', opts: ['5', '6', '7', '8'], ans: 2 },
-      { q: '¿Quién descubrió la penicilina?', opts: ['Albert Einstein', 'Alexander Fleming', 'Marie Curie', 'Louis Pasteur'], ans: 1 },
-      { q: '¿Cuál de estos países NO tiene ejército?', opts: ['Costa Rica', 'Brasil', 'Israel', 'Corea del Norte'], ans: 0 },
-      { q: '¿Cuál es el idioma oficial de Angola?', opts: ['Francés', 'Inglés', 'Portugués', 'Español'], ans: 2 },
-      { q: "¿Quién es el autor de 'El Principito'?", opts: ['Monteiro Lobato', 'Saint-Exupéry', 'Ziraldo', 'J.K. Rowling'], ans: 1 },
-      { q: '¿En qué año pisó el hombre la Luna por primera vez?', opts: ['1965', '1969', '1972', '1959'], ans: 1 },
-      { q: '¿Cuál es el hueso más largo del cuerpo humano?', opts: ['Radio', 'Fémur', 'Tibia', 'Costilla'], ans: 1 },
-      { q: "¿Qué estudia la 'Entomología'?", opts: ['Insectos', 'Peces', 'Aves', 'Reptiles'], ans: 0 },
-      { q: '¿Cómo se llama la fobia a las arañas?', opts: ['Claustrofobia', 'Aracnofobia', 'Acrofobia', 'Agorafobia'], ans: 1 },
-      { q: "¿Qué planeta es conocido como el 'Planeta Rojo'?", opts: ['Júpiter', 'Marte', 'Venus', 'Saturno'], ans: 1 },
-      { q: '¿Dónde nació el navegante Cristóbal Colón?', opts: ['España', 'Portugal', 'Italia', 'Francia'], ans: 2 },
-  ],
-};
-
-// ---------- Fake Ads ----------
-const FAKE_ADS = {
-  pt: [
-    { title: 'ARMAZÉM PARAÍBA', tagline: 'O parcelamento dura mais que o produto.' },
-    { title: 'BRISANET', tagline: 'Fibra óptica que some quando chove.' },
-    { title: 'POSTO SÃO LUIZ', tagline: 'Onde o café custa como gasolina e a gasolina como uísque.' },
-    { title: 'REAL BUS', tagline: 'O único ônibus do Nordeste com clima de Sibéria.' },
-    { title: 'CAGEPA', tagline: 'Cobramos com precisão pela água que o cano ainda não conhece.' },
-    { title: 'SÃO BRAZ', tagline: 'Tudo que você ama, numa conta que assusta.' },
-    { title: 'ENERGISA', tagline: 'A conta chega antes da luz.' },
-    { title: 'UNIMED JP', tagline: 'Cuide da sua saúde — a consulta é só daqui seis meses.' },
-    { title: 'ALPARGATAS', tagline: 'Resistente a tudo, exceto ao chão.' },
-    { title: 'UNIFACISA', tagline: 'Diplomas entregues com vento incluso.' },
-    { title: 'REDE COMPRAS', tagline: 'Promoção todo dia, desconto só no cartaz.' },
-    { title: 'MANAÍRA SHOPPING', tagline: 'Você entra de carteira cheia e a gente cuida do resto.' },
-  ],
-  en: [
-    { title: 'ARMAZÉM PARAÍBA', tagline: 'The installment plan outlasts the product.' },
-    { title: 'BRISANET', tagline: 'Fiber optic internet that vanishes when it rains.' },
-    { title: 'POSTO SÃO LUIZ', tagline: 'Where coffee costs like gas and gas costs like whiskey.' },
-    { title: 'REAL BUS', tagline: 'The only bus in the Northeast with a Siberian climate setting.' },
-    { title: 'CAGEPA', tagline: 'Precision billing for water the pipes have yet to meet.' },
-    { title: 'SÃO BRAZ', tagline: 'Everything you love, in a bill that haunts you.' },
-    { title: 'ENERGISA', tagline: 'The bill arrives before the power does.' },
-    { title: 'UNIMED JP', tagline: 'Take care of your health — your appointment is in six months.' },
-    { title: 'ALPARGATAS', tagline: 'Built to last everything, except the floor.' },
-    { title: 'UNIFACISA', tagline: 'Degrees delivered with complimentary wind.' },
-    { title: 'REDE COMPRAS', tagline: 'Sales every day, discounts only on the sign.' },
-    { title: 'MANAÍRA SHOPPING', tagline: 'You walk in with a full wallet and we handle the rest.' },
-  ],
-  es: [
-    { title: 'ARMAZÉM PARAÍBA', tagline: 'El carnê dura más que el producto.' },
-    { title: 'BRISANET', tagline: 'Fibra óptica que desaparece cuando llueve.' },
-    { title: 'POSTO SÃO LUIZ', tagline: 'Donde el café cuesta como gasolina y la gasolina como whisky.' },
-    { title: 'REAL BUS', tagline: 'El único autobús del Nordeste con clima de Siberia.' },
-    { title: 'CAGEPA', tagline: 'Cobramos con precisión por el agua que el caño aún no conoce.' },
-    { title: 'SÃO BRAZ', tagline: 'Todo lo que amas, en una factura que asusta.' },
-    { title: 'ENERGISA', tagline: 'La factura llega antes que la luz.' },
-    { title: 'UNIMED JP', tagline: 'Cuida tu salud — la consulta es en seis meses.' },
-    { title: 'ALPARGATAS', tagline: 'Resistente a todo, excepto al suelo.' },
-    { title: 'UNIFACISA', tagline: 'Títulos entregados con viento incluido.' },
-    { title: 'REDE COMPRAS', tagline: 'Ofertas todos los días, descuentos solo en el cartel.' },
-    { title: 'MANAÍRA SHOPPING', tagline: 'Entras con la billetera llena y nosotros nos encargamos del resto.' },
-  ],
-};
 
 // ---------- Lang Context ----------
 const LangContext = createContext({ lang: 'en', setLang: () => {}, t: TRANSLATIONS.en });
@@ -967,23 +699,6 @@ function GameConfetti() {
   );
 }
 
-// ---------- Fake Ad Modal ----------
-function FakeAdModal({ ad, lang, onClose, isHost = false }) {
-  useEffect(() => { playFx('ad'); }, []);
-  return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 96, background: '#100800', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: 32, animation: 'fadeIn 250ms ease forwards' }}>
-      {isHost && (
-        <button onClick={onClose} style={{ position: 'absolute', top: 18, right: 18, width: 44, height: 44, background: 'rgba(255,150,0,0.15)', border: '2px solid rgba(255,150,0,0.4)', borderRadius: 14, fontSize: 20, fontWeight: 900, color: '#ff9600', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1 }}>✕</button>
-      )}
-      <div style={{ maxWidth: 560, width: '100%', textAlign: 'center', fontWeight: 900, lineHeight: 1.4 }}>
-        <div style={{ fontSize: 'clamp(11px, 2vw, 15px)', color: '#ffe0a0', letterSpacing: '0.12em', marginBottom: 8 }}>OFERECIMENTO:</div>
-        <div style={{ fontSize: 'clamp(22px, 5vw, 42px)', color: '#ff9600', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 12 }}>{ad.title}</div>
-        <div style={{ fontSize: 'clamp(14px, 3vw, 22px)', color: '#ffffff', fontWeight: 700 }}>{ad.tagline}</div>
-      </div>
-    </div>
-  );
-}
-
 // ---------- PendingApprovalModal ----------
 
 function PendingApprovalModal({ pending, onApprove, onReject }) {
@@ -1004,146 +719,6 @@ function PendingApprovalModal({ pending, onApprove, onReject }) {
             </div>
           ))}
         </div>
-      </div>
-    </div>
-  );
-}
-
-// ---------- Trivia Modal ----------
-
-const OPTION_LABELS = ['A', 'B', 'C', 'D'];
-
-function TriviaActiveModal({ trivia, room, playerId, isHost, lang }) {
-  const { t } = useLang();
-  const [timeLeft, setTimeLeft] = useState(60);
-  const [chosen, setChosen] = useState(null);
-  const isPlayer = !isHost && trivia.playerId === playerId;
-  const isReady = trivia.state === 'ready';
-  const answered = trivia.state === 'answered';
-
-  const bank = TRIVIA_QUESTIONS[lang] || TRIVIA_QUESTIONS.en;
-  const qData = bank[trivia.questionIdx] || bank[0];
-
-  useEffect(() => {
-    if (trivia.state !== 'question' || !trivia.startedAt) return;
-    const tick = () => {
-      const elapsed = (Date.now() - trivia.startedAt) / 1000;
-      const rem = Math.max(0, 60 - Math.floor(elapsed));
-      setTimeLeft(rem);
-      if (rem === 0 && isPlayer && !trivia.answer) {
-        sessionRef(room).update({ 'trivia.answer': 'timeout', 'trivia.state': 'answered' });
-      }
-    };
-    tick();
-    const id = setInterval(tick, 500);
-    return () => clearInterval(id);
-  }, [trivia.state, trivia.startedAt, trivia.answer]);
-
-  function submitAnswer(idx) {
-    if (!isPlayer || trivia.state !== 'question' || chosen !== null) return;
-    setChosen(idx);
-    const isCorrect = idx === qData.ans;
-    const update = { 'trivia.answer': String(idx), 'trivia.state': 'answered' };
-    if (isCorrect) update[`triviaScores.${playerId}`] = firebase.firestore.FieldValue.increment(1);
-    sessionRef(room).update(update);
-  }
-
-  function startQuestion() {
-    sessionRef(room).update({ 'trivia.state': 'question', 'trivia.startedAt': Date.now() });
-  }
-
-  function close() {
-    sessionRef(room).update({ trivia: firebase.firestore.FieldValue.delete() });
-  }
-
-  useEffect(() => {
-    if (trivia.state === 'ready') playFx('triviaReady');
-    else if (trivia.state === 'question') playFx('triviaStart');
-    else if (trivia.state === 'answered') {
-      const b = TRIVIA_QUESTIONS[lang] || TRIVIA_QUESTIONS.en;
-      const q = b[trivia.questionIdx] || b[0];
-      playFx(trivia.answer !== 'timeout' && parseInt(trivia.answer) === q?.ans ? 'triviaCorrect' : 'triviaWrong');
-    }
-  }, [trivia.state]);
-
-  const answeredIdx = answered && trivia.answer !== 'timeout' ? parseInt(trivia.answer) : null;
-  const isCorrect = answeredIdx === qData?.ans;
-  const timerColor = '#1cb0f6';
-  if (isReady) {
-    return (
-      <div style={{ position: 'fixed', inset: 0, zIndex: 88, background: 'rgba(31,41,55,0.6)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, animation: 'fadeIn 180ms ease forwards' }}>
-        <div style={{ width: '100%', maxWidth: 480, background: '#ffffff', border: '3px solid #1cb0f6', borderRadius: 24, boxShadow: '0 12px 0 #0d8fcc, 0 24px 64px rgba(0,0,0,0.2)', padding: '28px 28px 24px', textAlign: 'center', animation: 'modalPop 280ms cubic-bezier(0.34,1.56,0.64,1) forwards' }}>
-          <div style={{ fontSize: 36, marginBottom: 10 }}>🎯</div>
-          <div style={{ fontSize: 20, fontWeight: 900, color: '#3c3c3c', marginBottom: 22 }}>{t.gotItPre}{trivia.playerName}{t.gotItPost}</div>
-          {isHost ? (
-            <button onClick={startQuestion} style={{ width: '100%', padding: '14px 0', background: '#1cb0f6', border: 'none', borderRadius: 14, boxShadow: '0 4px 0 #0d8fcc', fontFamily: 'inherit', fontWeight: 900, fontSize: 16, color: '#ffffff', letterSpacing: '0.06em', cursor: 'pointer' }}>{t.triviaStartQuestion}</button>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-              <div style={{ display: 'flex', gap: 6 }}>
-                {[0,1,2].map(i => <div key={i} style={{ width: 8, height: 8, borderRadius: '50%', background: '#1cb0f6', animation: `rollDots 1.2s ${i * 0.2}s ease-in-out infinite` }} />)}
-              </div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: '#7a7a7a' }}>{t.triviaGuestWaiting}</div>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 88, background: 'rgba(31,41,55,0.6)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, animation: 'fadeIn 180ms ease forwards' }}>
-      <div style={{ width: '100%', maxWidth: 680, background: '#ffffff', border: '3px solid #1cb0f6', borderRadius: 24, boxShadow: '0 12px 0 #0d8fcc, 0 24px 64px rgba(0,0,0,0.2)', overflow: 'hidden', animation: 'modalPop 280ms cubic-bezier(0.34,1.56,0.64,1) forwards' }}>
-
-        {/* Header */}
-        <div style={{ padding: '12px 20px', background: '#e8f7ff', borderBottom: '2px solid #f3f3f3', display: 'flex', alignItems: 'center', gap: 12 }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ fontSize: 12, fontWeight: 900, color: '#3c3c3c', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-              {answered ? (trivia.answer === 'timeout' ? t.triviaTimeout : isCorrect ? t.triviaCorrect : t.triviaWrong) : (isPlayer ? t.triviaYourTurn : t.triviaWaitingAnswer.replace('{name}', trivia.playerName))}
-            </span>
-          </div>
-          {!answered && (
-            <div style={{ display: 'flex', alignItems: 'baseline', gap: 3, flexShrink: 0 }}>
-              <span style={{ fontSize: 26, fontWeight: 900, color: timerColor, fontVariantNumeric: 'tabular-nums', lineHeight: 1 }}>{timeLeft}</span>
-              <span style={{ fontSize: 10, fontWeight: 900, color: '#afafaf', letterSpacing: '0.1em' }}>S</span>
-            </div>
-          )}
-        </div>
-
-        {/* Question + Options */}
-        <div style={{ padding: '16px 20px' }}>
-          <div style={{ fontSize: 15, fontWeight: 900, color: '#3c3c3c', lineHeight: 1.45, marginBottom: 14 }}>{qData?.q}</div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
-            {qData?.opts.map((opt, i) => {
-              let bg = '#fafafa', border = '2px solid #e5e5e5', color = '#3c3c3c';
-              if (answered) {
-                if (i === qData.ans) { bg = '#e7f8d4'; border = '2px solid #58cc02'; color = '#46a302'; }
-                else if (i === answeredIdx && !isCorrect) { bg = '#fff0f0'; border = '2px solid #ff4b4b'; color = '#ff4b4b'; }
-                else { color = '#afafaf'; border = '2px solid #ececec'; }
-              }
-              const clickable = isPlayer && !answered && chosen === null;
-              return (
-                <button key={i} onClick={() => clickable && submitAnswer(i)} disabled={!clickable}
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', background: bg, border, borderRadius: 12, fontFamily: 'inherit', cursor: clickable ? 'pointer' : 'default', transition: 'all 120ms ease', textAlign: 'left' }}>
-                  <span style={{ width: 24, height: 24, borderRadius: 7, background: answered && i === qData.ans ? '#58cc02' : answered && i === answeredIdx && !isCorrect ? '#ff4b4b' : '#ececec', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 900, color: answered && (i === qData.ans || (i === answeredIdx && !isCorrect)) ? '#fff' : '#6b6b6b', flexShrink: 0 }}>{OPTION_LABELS[i]}</span>
-                  <span style={{ fontSize: 13, fontWeight: 800, color, lineHeight: 1.3 }}>{opt}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Footer */}
-        {answered && isHost && (
-          <div style={{ padding: '4px 20px 16px' }}>
-            <button onClick={close} style={{ width: '100%', padding: '12px 0', background: '#58cc02', border: 'none', borderRadius: 12, boxShadow: '0 3px 0 #46a302', fontFamily: 'inherit', fontWeight: 900, fontSize: 14, color: '#fff', letterSpacing: '0.06em', textTransform: 'uppercase', cursor: 'pointer' }}>{t.triviaClose}</button>
-          </div>
-        )}
-        {answered && !isHost && (
-          <div style={{ padding: '8px 20px 14px', textAlign: 'center', fontSize: 13, fontWeight: 700, color: '#afafaf' }}>{t.triviaWaitingContinue}</div>
-        )}
-        {!answered && !isHost && !isPlayer && (
-          <div style={{ padding: '8px 20px 14px', textAlign: 'center', fontSize: 13, fontWeight: 700, color: '#afafaf' }}>{t.triviaWaitingAnswer.replace('{name}', trivia.playerName)}</div>
-        )}
       </div>
     </div>
   );
@@ -1190,11 +765,8 @@ function HostScreen({ me, room, onExit }) {
   const [fsError, setFsError] = useState(null);
   const [rolling, setRolling] = useState(false);
   const [previewN, setPreviewN] = useState(null);
-  const [showAd, setShowAd] = useState(false);
-  const [currentAd, setCurrentAd] = useState(null);
   const [winnerQueue, setWinnerQueue] = useState([]);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
-  const [showTriviaPodium, setShowTriviaPodium] = useState(false);
   const [showExit, setShowExit] = useState(false);
   const [showPending, setShowPending] = useState(false);
   const prevPendingCount = useRef(0);
@@ -1204,10 +776,8 @@ function HostScreen({ me, room, onExit }) {
   const hostMsgRef = useRef(null);
   const drawnRef = useRef([]);
   const prevPlayerWinsRef = useRef(null);
-  const lastAdTickRef = useRef(0);
-  const currentAdTickRef = useRef(0);
   const cells = useMemo(() => Array.from({ length: TOTAL }, (_, i) => ({ n: i + 1, r: Math.floor(i / COLS), c: i % COLS })), []);
-  const leaderboard = useMemo(() => Object.values((session?.players) || {}).filter(p => p.uid !== session?.hostUid).map(p => ({ name: p.name, hits: (p.marked || []).length, avatar: mascotFor(p.name), bingo: p.bingo, triviaScore: (session?.triviaScores || {})[p.id] || 0 })).sort((a, b) => b.hits - a.hits).map((p, i) => ({ ...p, color: i === 0 ? '#ffc800' : i === 1 ? '#afafaf' : i === 2 ? '#cd7f32' : '#6b6b6b' })), [session]);
+  const leaderboard = useMemo(() => Object.values((session?.players) || {}).filter(p => p.uid !== session?.hostUid).map(p => ({ name: p.name, hits: (p.marked || []).length, avatar: mascotFor(p.name), bingo: p.bingo })).sort((a, b) => b.hits - a.hits).map((p, i) => ({ ...p, color: i === 0 ? '#ffc800' : i === 1 ? '#afafaf' : i === 2 ? '#cd7f32' : '#6b6b6b' })), [session]);
 
 
   useEffect(() => {
@@ -1217,15 +787,6 @@ function HostScreen({ me, room, onExit }) {
         if (snap.exists) {
           setSession(snap.data());
           drawnRef.current = snap.data().drawn || [];
-          const d = snap.data().drawn || [];
-          const adTick = Math.floor(d.length / 5);
-          if (adTick > 0 && adTick > lastAdTickRef.current) {
-            lastAdTickRef.current = adTick;
-            currentAdTickRef.current = adTick;
-            const ads = FAKE_ADS[lang] || FAKE_ADS.en;
-            setCurrentAd(ads[(adTick - 1) % ads.length]);
-            setShowAd(true);
-          }
         } else if (!createdRef.current) {
           createdRef.current = true;
           ref.set({ code: room, callerName: me.name, hostUid: me.uid || null, createdAt: Date.now(), phase: 'lobby', drawn: [], lastDrawn: null, lastDrawnAt: null, players: { [me.uid || `host_${me.name}`]: { id: me.uid || `host_${me.name}`, name: me.name, uid: me.uid || null, joinedAt: Date.now(), card: [], marked: [], bingo: false } }, winner: null })
@@ -1261,16 +822,6 @@ function HostScreen({ me, room, onExit }) {
       next[p.id] = computeWins(p);
       if (next[p.id] > (prev[p.id] ?? 0)) {
         setWinnerQueue(q => [...q, { type: p.bingo ? 'bingo' : 'line', name: p.name }]);
-        if (!p.bingo && !session.trivia) {
-          const usedTrivia = session.usedTrivia || [];
-          const bank = TRIVIA_QUESTIONS[lang] || TRIVIA_QUESTIONS.en;
-          const avail = bank.map((_, i) => i).filter(i => !usedTrivia.includes(i));
-          const idx = avail.length > 0 ? avail[Math.floor(Math.random() * avail.length)] : Math.floor(Math.random() * bank.length);
-          sessionRef(room).update({
-            trivia: { state: 'ready', playerId: p.id, playerName: p.name, questionIdx: idx },
-            usedTrivia: firebase.firestore.FieldValue.arrayUnion(idx),
-          });
-        }
       }
     }
     prevPlayerWinsRef.current = next;
@@ -1427,7 +978,7 @@ function HostScreen({ me, room, onExit }) {
         </div>
 
         {/* Draw button */}
-        <DrawButton onClick={drawNext} disabled={left === 0 || !!session.trivia} rolling={rolling} done={!!session.winner} height='10vh' margin='clamp(6px, 1vw, 12px)' />
+        <DrawButton onClick={drawNext} disabled={left === 0} rolling={rolling} done={!!session.winner} height='10vh' margin='clamp(6px, 1vw, 12px)' />
 
         {showPending && pendingList.length > 0 && <PendingApprovalModal pending={pendingList} onApprove={handleApprove} onReject={handleReject} />}
         {!showPending && pendingList.length > 0 && (
@@ -1441,15 +992,9 @@ function HostScreen({ me, room, onExit }) {
         {winnerQueue[0]?.type === 'bingo'  && <WinNotif  name={winnerQueue[0].name} onClose={() => { setWinnerQueue(q => q.slice(1)); setShowLeaderboard(true); }} />}
         {showLeaderboard && <LeaderboardModal players={leaderboard} onClose={() => {
           setShowLeaderboard(false);
-          if (session.winner) {
-            const hasTriviaScores = Object.values(session?.triviaScores || {}).some(s => s > 0);
-            if (hasTriviaScores) { setShowTriviaPodium(true); } else { sessionRef(room).delete(); onExit(); }
-          }
+          if (session.winner) { sessionRef(room).delete(); onExit(); }
         }} totalCalled={drawn.length} room={room} />}
-        {showTriviaPodium && <TriviaPodiumModal players={leaderboard} onClose={() => { setShowTriviaPodium(false); sessionRef(room).delete(); onExit(); }} />}
         {showExit && <ExitModal onCancel={() => setShowExit(false)} onConfirm={() => { setShowExit(false); sessionRef(room).delete(); onExit(); }} room={room} />}
-        {session.trivia && (session.trivia.state === 'ready' || session.trivia.state === 'question' || session.trivia.state === 'answered') && <TriviaActiveModal trivia={session.trivia} room={room} playerId={me.uid} isHost lang={lang} />}
-        {showAd && currentAd && <FakeAdModal ad={currentAd} lang={lang} isHost onClose={() => { sessionRef(room).update({ adClosedTick: currentAdTickRef.current }); setShowAd(false); }} />}
       </div>
     </div>
   );
@@ -1526,41 +1071,6 @@ function LeaderboardModal({ players, onClose, totalCalled, room }) {
   );
 }
 
-function TriviaPodiumModal({ players, onClose }) {
-  const { t } = useLang();
-  const MEDAL = ['🥇', '🥈', '🥉'];
-  const COLORS = ['#ffc800', '#afafaf', '#cd7f32'];
-  const ranked = [...players]
-    .filter(p => p.triviaScore > 0)
-    .sort((a, b) => b.triviaScore - a.triviaScore)
-    .slice(0, 3);
-  return (
-    <div onClick={onClose} style={{ position: 'fixed', inset: 0, zIndex: 70, background: 'rgba(31, 41, 55, 0.55)', backdropFilter: 'blur(6px)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24, animation: 'fadeIn 180ms ease forwards' }}>
-      <div onClick={(e) => e.stopPropagation()} style={{ width: '100%', maxWidth: 420, background: '#ffffff', border: '3px solid #1cb0f6', borderRadius: 24, boxShadow: '0 12px 0 #0d8fcc, 0 24px 64px rgba(0,0,0,0.18)', overflow: 'hidden', textAlign: 'center', position: 'relative', animation: 'modalPop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards' }}>
-        <button onClick={onClose} style={{ position: 'absolute', top: 14, right: 14, width: 36, height: 36, background: '#e8f7ff', border: 'none', borderRadius: 12, fontSize: 18, fontWeight: 900, color: '#1cb0f6', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'inherit' }}>✕</button>
-        <div style={{ padding: '32px 28px 16px' }}>
-          <div style={{ fontSize: 48, lineHeight: 1, marginBottom: 8 }}>🧠</div>
-          <div style={{ fontSize: 22, fontWeight: 900, color: '#3c3c3c' }}>{t.triviaPodiumTitle}</div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: '#6b6b6b', marginTop: 4 }}>{t.triviaPodiumSubtitle}</div>
-        </div>
-        <div style={{ padding: '8px 20px 28px', display: 'flex', flexDirection: 'column', gap: 8, borderTop: '2px solid #f3f3f3' }}>
-          {ranked.map((p, i) => (
-            <div key={p.name} style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 14px', background: '#ffffff', border: `2px solid ${COLORS[i]}55`, borderRadius: 16, boxShadow: `0 2px 0 ${COLORS[i]}33` }}>
-              <div style={{ width: 28, textAlign: 'center', fontSize: 22 }}>{MEDAL[i]}</div>
-              <div style={{ width: 40, height: 40, background: COLORS[i] + '22', border: `2px solid ${COLORS[i]}`, borderRadius: 12, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 20, flexShrink: 0 }}>{p.avatar}</div>
-              <div style={{ flex: 1, fontSize: 15, fontWeight: 900, color: '#3c3c3c', textAlign: 'left' }}>{p.name}</div>
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', minWidth: 40 }}>
-                <span style={{ fontSize: 22, fontWeight: 900, color: COLORS[i], lineHeight: 1 }}>{p.triviaScore}</span>
-                <span style={{ fontSize: 10, fontWeight: 800, color: '#6b6b6b', letterSpacing: '0.1em', marginTop: 2 }}>{t.triviaPoints}</span>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function HostLobbyScreen({ me, room, session, onStart, onExit }) {
   const { t } = useLang();
   const players = Object.values(session.players || {}).sort((a, b) => a.joinedAt - b.joinedAt);
@@ -1615,12 +1125,9 @@ function CastScreen({ me, room, onExit }) {
   const [showExit, setShowExit] = useState(false);
   const [showInfo, setShowInfo] = useState(false);
   const [localBingo, setLocalBingo] = useState(false);
-  const [showAd, setShowAd] = useState(false);
-  const [currentAd, setCurrentAd] = useState(null);
   const prevLastDrawnRef = useRef(null);
   const hostMsgRef = useRef(t.waitingForHost);
   const castWinLinesRef = useRef([]);
-  const lastAdTickRef = useRef(0);
 
   useEffect(() => {
     setJoining(true);
@@ -1717,21 +1224,6 @@ function CastScreen({ me, room, onExit }) {
     for (let c = 0; c < 5; c++) if ([0,1,2,3,4].every(r => g[r][c] === 'FREE' || ms.has(g[r][c]))) wins.push(`col-${c}`);
     castWinLinesRef.current = wins;
   }, [session, localCard, playerId]);
-
-  useEffect(() => {
-    if (!session?.drawn) return;
-    const adTick = Math.floor(session.drawn.length / 5);
-    if (adTick > 0 && adTick > lastAdTickRef.current) {
-      lastAdTickRef.current = adTick;
-      const ads = FAKE_ADS[lang] || FAKE_ADS.en;
-      setCurrentAd(ads[(adTick - 1) % ads.length]);
-      setShowAd(true);
-    }
-  }, [session?.drawn?.length]);
-
-  useEffect(() => {
-    if (session?.adClosedTick >= lastAdTickRef.current) setShowAd(false);
-  }, [session?.adClosedTick]);
 
   if (isRejected) return (
     <ScreenShell>
@@ -1875,7 +1367,7 @@ function CastScreen({ me, room, onExit }) {
   ];
   const tempStage = tempStages[daubProgress < 0.5 ? 0 : daubProgress < 0.7 ? 1 : 2];
   const allPlayers = Object.values(session.players || {});
-  const leaderboard = allPlayers.filter(p => p.uid !== session?.hostUid).map(p => ({ name: p.name, hits: (p.marked || []).length, avatar: mascotFor(p.name), bingo: p.bingo, triviaScore: (session?.triviaScores || {})[p.id] || 0 })).sort((a, b) => b.hits - a.hits).map((p, i) => ({ ...p, color: i === 0 ? '#ffc800' : i === 1 ? '#afafaf' : i === 2 ? '#cd7f32' : '#6b6b6b' }));
+  const leaderboard = allPlayers.filter(p => p.uid !== session?.hostUid).map(p => ({ name: p.name, hits: (p.marked || []).length, avatar: mascotFor(p.name), bingo: p.bingo })).sort((a, b) => b.hits - a.hits).map((p, i) => ({ ...p, color: i === 0 ? '#ffc800' : i === 1 ? '#afafaf' : i === 2 ? '#cd7f32' : '#6b6b6b' }));
   const myRank = Math.max(1, leaderboard.findIndex(p => p.name === me.name) + 1);
   const FREE_CELL = { bg: '#ff9600', border: '2px solid #cc7700', shadow: '0 2px 0 #cc7700', fg: '#ffffff' };
 
@@ -1942,8 +1434,6 @@ function CastScreen({ me, room, onExit }) {
         </div>
 
         {calloutQueue[0] && <CastCallout n={calloutQueue[0].n} msg={calloutQueue[0].msg} onClose={() => setCalloutQueue(q => q.slice(1))} />}
-        {session.trivia && (session.trivia.state === 'ready' || session.trivia.state === 'question' || session.trivia.state === 'answered') && <TriviaActiveModal trivia={session.trivia} room={room} playerId={playerId} isHost={false} lang={lang} />}
-        {showAd && currentAd && <FakeAdModal ad={currentAd} lang={lang} onClose={() => setShowAd(false)} />}
         {showInfo && <LeaderboardModal players={leaderboard} onClose={() => setShowInfo(false)} totalCalled={drawn.length} room={room} />}
         {showExit && <ExitModal onCancel={() => setShowExit(false)} onConfirm={() => {
           if (playerId) sessionRef(room).update({ [`players.${playerId}`]: firebase.firestore.FieldValue.delete() });
