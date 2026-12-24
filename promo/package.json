@@ -3,9 +3,8 @@
   "private": true,
   "description": "Promo video for DaubCard — deterministic HTML timeline rendered to MP4",
   "scripts": {
-    "build:16x9": "node make16x9.js",
     "audio": "node audio.js out/promo.wav",
-    "video": "node render.js video index-16x9.html out/video-16x9.mp4 30"
+    "video": "node render.js video index.html out/video-16x9.mp4 30"
   },
   "devDependencies": {
     "ffmpeg-static": "^5.2.0",

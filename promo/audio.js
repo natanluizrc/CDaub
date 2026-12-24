@@ -1,7 +1,10 @@
-// Synthesizes the promo soundtrack + SFX (46s, 44.1kHz stereo) → WAV.
+// Synthesizes the promo soundtrack + SFX (44.1kHz stereo) → WAV.
 // Usage: node audio.js out.wav
+// SFX are placed on the 46 s source timeline and mapped through timing.js (W); the music is
+// laid out directly in output time so the groove keeps a steady beat across reading holds.
 const fs = require('fs');
-const SR = 44100, DUR = 46, N = SR * DUR;
+const { W, DURATION } = require('./timing.js').TIMING;
+const SR = 44100, DUR = Math.ceil(DURATION * 10) / 10, N = Math.round(SR * DUR);
 const L = new Float32Array(N), R = new Float32Array(N);   // sfx bus
 const ML = new Float32Array(N), MR = new Float32Array(N); // music bus
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -17,8 +20,8 @@ function add(busL, busR, t0, len, fn, gain = 1, pan = 0) {
     busL[k] += v * gl * 1.414; busR[k] += v * gr * 1.414;
   }
 }
-const sfx = (t0, len, fn, g, p) => add(L, R, t0, len, fn, g, p);
-const mus = (t0, len, fn, g, p) => add(ML, MR, t0, len, fn, g, p);
+const sfx = (t0, len, fn, g, p) => add(L, R, W(t0), len, fn, g, p);   // source time
+const mus = (t0, len, fn, g, p) => add(ML, MR, t0, len, fn, g, p);  // output time
 const env = (t, a, d) => (t < a ? t / a : Math.exp(-(t - a) / d));
 
 // one-pole lowpass state factory
@@ -69,10 +72,11 @@ const fanfare = (t0, notes, step, g = 0.18, hold = 0.5) => notes.forEach((m, i) 
 {
   const mel = [72, 76, 79, 76, 74, 77, 81, 77, 72, 76, 79, 84, 83, 79, 76, 74];
   const eighth = 60 / 112 / 2;
-  for (let i = 0, t = 0.2; t < 7.3; i++, t += eighth) {
-    if (t > 2.6 && t < 3.35) continue;                       // globe stuck → music stuck
-    const slow = t > 2.3 && t <= 2.6 ? 1 - (t - 2.3) * 1.2 : 1; // tape slow-down into the jam
-    const fade = t > 6.6 ? Math.max(0, 1 - (t - 6.6) / 0.7) : 1;
+  const jA = W(2.3), jB = W(2.6), jC = W(3.35), fA = W(6.6), fB = W(7.3);
+  for (let i = 0, t = 0.2; t < fB; i++, t += eighth) {
+    if (t > jB && t < jC) continue;                          // globe stuck → music stuck
+    const slow = t > jA && t <= jB ? 1 - (t - jA) * 1.2 : 1;  // tape slow-down into the jam
+    const fade = t > fA ? Math.max(0, 1 - (t - fA) / (fB - fA)) : 1;
     const f = mtof(mel[i % mel.length]) * slow;
     tone(f, 0.6, { t0: t, bus: mus, d: 0.25, g: 0.16 * fade, pan: (i % 2 ? 0.2 : -0.2) });
     tone(f * 2, 0.4, { t0: t, bus: mus, d: 0.12, g: 0.05 * fade });
@@ -100,21 +104,21 @@ whoosh(7.25, 0.6, 0.4, true);
 for (let i = 0; i < 22; i++) pop(7.5 + rand() * 0.9, 500 + rand() * 900, 0.14, rand() * 1.6 - 0.8);
 tone(mtof(67), 0.3, { t0: 8.0, type: 'tri', d: 0.15, g: 0.18 }); tone(mtof(72), 0.5, { t0: 8.22, type: 'tri', d: 0.3, g: 0.18 }); // "hm?"
 // riser into the logo
-{ let ph = 0; mus(8.4, 1.1, t => { ph += (200 + 900 * t * t) / SR; return (2 * (ph % 1) - 1) * (t / 1.1) * 0.5; }, 0.12); }
+{ let ph = 0; mus(W(8.4), 1.1, t => { ph += (200 + 900 * t * t) / SR; return (2 * (ph % 1) - 1) * (t / 1.1) * 0.5; }, 0.12); }
 whoosh(8.9, 0.6, 0.25, true);
-[60, 64, 67, 72, 76].forEach((m, i) => tone(mtof(m), 1.6, { t0: 9.5 + i * 0.015, type: 'saw', a: 0.005, d: 0.6, g: 0.07, bus: mus }));
+[60, 64, 67, 72, 76].forEach((m, i) => tone(mtof(m), 1.6, { t0: W(9.5) + i * 0.015, type: 'saw', a: 0.005, d: 0.6, g: 0.07, bus: mus }));
 bell(9.5, mtof(84), 0.22); crash(9.5, 1.5, 0.12); thud(9.5, 0.5);
 
 // ---------- groove (10.8–40) ----------
-const BPM = 124, BEAT = 60 / BPM, BAR = BEAT * 4, G0 = 10.8;
+const BPM = 124, BEAT = 60 / BPM, BAR = BEAT * 4, G0 = W(10.8);
 const PROG = [[48, [60, 64, 67]], [43, [59, 62, 67]], [45, [60, 64, 69]], [41, [60, 65, 69]]]; // C G Am F
 const kick = t0 => { let ph = 0; mus(t0, 0.35, t => { ph += (50 + 120 * Math.exp(-t * 30)) / SR; return Math.sin(2 * Math.PI * ph) * Math.exp(-t / 0.12); }, 0.55); };
 const clap = t0 => { const f = bp(1500); mus(t0, 0.2, t => f(noise()) * (Math.exp(-t / 0.05) + (t < 0.03 ? 0.5 : 0)), 0.35); };
 const hat = (t0, g = 0.09) => { const f = hp(7000); mus(t0, 0.06, t => f(noise()) * Math.exp(-t / 0.015), g, 0.25); };
-const END = 45.3;
+const END = W(45.3);
 for (let bar = 0; G0 + bar * BAR < END; bar++) {
   const b0 = G0 + bar * BAR, [root, ch] = PROG[bar % 4];
-  const sparse = (b0 >= 26.6 && b0 < 27.6) || b0 >= 39.9;
+  const sparse = (b0 >= W(26.6) && b0 < W(27.6)) || b0 >= W(39.9);
   for (let k = 0; k < 4; k++) {
     const t = b0 + k * BEAT; if (t >= END) break;
     if (!sparse) kick(t);
@@ -127,12 +131,12 @@ for (let bar = 0; G0 + bar * BAR < END; bar++) {
     ch.forEach((m, j) => tone(mtof(m), BEAT * 0.4, { t0: t + BEAT / 2, type: 'saw', a: 0.004, d: 0.09, g: 0.028, bus: mus, pan: (j - 1) * 0.4 }));
   }
   // lead hook every other bar in the second half
-  if (b0 > 18.5 && bar % 2 === 1) [79, 76, 79, 81].forEach((m, i) => tone(mtof(m), BEAT * 0.5, { t0: b0 + i * BEAT * 0.5, type: 'tri', d: 0.12, g: 0.07, bus: mus, pan: 0.3 }));
+  if (b0 > W(18.5) && bar % 2 === 1) [79, 76, 79, 81].forEach((m, i) => tone(mtof(m), BEAT * 0.5, { t0: b0 + i * BEAT * 0.5, type: 'tri', d: 0.12, g: 0.07, bus: mus, pan: 0.3 }));
 }
-crash(G0, 1.5, 0.12);
+crash(10.8, 1.5, 0.12);
 // final hit + tail
 [48, 60, 64, 67, 72].forEach(m => tone(mtof(m), 1.4, { t0: END, type: 'saw', d: 0.5, g: 0.06, bus: mus }));
-kick(END); crash(END, 1.2, 0.15); bell(END, mtof(84), 0.18);
+kick(END); crash(45.3, 1.2, 0.15); bell(45.3, mtof(84), 0.18);
 
 // ---------- SCENE C — host draws ----------
 whoosh(10.75, 0.6, 0.3, true); whoosh(11.45, 0.7, 0.3, false); click(12.2, 0.25);
@@ -171,15 +175,16 @@ whoosh(39.8, 0.5, 0.3, true); pop(40.2, 650, 0.3); boing(40.22, 380, 0.15);
 bell(40.5, mtof(84), 0.28); bell(40.62, mtof(88), 0.16); bell(40.74, mtof(91), 0.14);
 for (let i = 0; i < 14; i++) pop(40.55 + i * 0.04, 1600 + i * 120, 0.04, Math.sin(i) * 0.6);
 plink(41.1, mtof(79), 0.18); bell(41.6, mtof(79), 0.16);
-[60, 64, 67, 71].forEach(m => tone(mtof(m), 5.0, { t0: 40.3, type: 'tri', a: 0.8, d: 3.0, g: 0.035, bus: mus }));
+[60, 64, 67, 71].forEach(m => tone(mtof(m), W(45.3) - W(40.3), { t0: W(40.3), type: 'tri', a: 0.8, d: 4.0, g: 0.035, bus: mus }));
 
 // ---------- mix ----------
 // duck music under the big moments
-const duck = t => { let d = 1; for (const [a, b, amt] of [[24.6, 25.4, 0.6], [26.85, 28.6, 0.45], [35.35, 36.0, 0.7]]) if (t > a - 0.05 && t < b) d = Math.min(d, amt); return d; };
+const DUCK = [[24.6, 25.4, 0.6], [26.85, 28.6, 0.45], [35.35, 36.0, 0.7]].map(([a, b, amt]) => [W(a), W(b), amt]);
+const duck = t => { let d = 1; for (const [a, b, amt] of DUCK) if (t > a - 0.05 && t < b) d = Math.min(d, amt); return d; };
 const outL = new Float32Array(N), outR = new Float32Array(N);
 let peak = 0;
 for (let i = 0; i < N; i++) {
-  const t = i / SR, fadeOut = t > 45.4 ? Math.max(0, (46 - t) / 0.6) : 1, fadeIn = Math.min(1, t / 0.05);
+  const t = i / SR, fadeOut = t > DUR - 0.6 ? Math.max(0, (DUR - t) / 0.6) : 1, fadeIn = Math.min(1, t / 0.05);
   const d = duck(t) * 0.85;
   outL[i] = (L[i] + ML[i] * d) * fadeOut * fadeIn; outR[i] = (R[i] + MR[i] * d) * fadeOut * fadeIn;
   peak = Math.max(peak, Math.abs(outL[i]), Math.abs(outR[i]));
