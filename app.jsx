@@ -784,7 +784,8 @@ function HostScreen({ me, room, onExit }) {
     const ref = sessionRef(room);
     const unsub = ref.onSnapshot(
       (snap) => {
-        if (snap.exists) {
+        // A leftover room from another host (stale, >4h) is reclaimed instead of reused.
+        if (snap.exists && (createdRef.current || snap.data().hostUid === me.uid)) {
           setSession(snap.data());
           drawnRef.current = snap.data().drawn || [];
         } else if (!createdRef.current) {
@@ -1347,12 +1348,19 @@ function CastScreen({ me, room, onExit }) {
     const newMarked = localCard.filter(v => v !== 'FREE' && drawnSet.has(v));
     const isFullCard = localCard.filter(v => v !== 'FREE').every(v => new Set(newMarked).has(v));
     const update = { [`players.${playerId}.marked`]: newMarked };
-    if (isFullCard && !myPlayer.bingo) {
+    // Rules allow `winner` to be set only once — don't claim it if someone already won.
+    const claimsWin = isFullCard && !myPlayer.bingo && !session.winner;
+    if (claimsWin) {
       update.winner = me.name;
       update[`players.${playerId}.bingo`] = true;
       setLocalBingo(true);
     }
-    sessionRef(room).update(update);
+    sessionRef(room).update(update).catch(() => {
+      // Lost a near-simultaneous BINGO race: keep the daub, drop the win claim.
+      if (!claimsWin) return;
+      setLocalBingo(false);
+      sessionRef(room).update({ [`players.${playerId}.marked`]: newMarked }).catch(() => {});
+    });
   };
 
   const daubedCount = markedArr.length;
@@ -1502,6 +1510,12 @@ function App() {
     } catch { return ''; }
   });
 
+  // Firestore rules require auth, so the unload cleanup (raw REST) needs a current ID token.
+  const idTokenRef = useRef(null);
+  useEffect(() => firebase.auth().onIdTokenChanged(async (user) => {
+    idTokenRef.current = user ? await user.getIdToken() : null;
+  }), []);
+
   useEffect(() => {
     firebase.auth().signInAnonymously()
       .then(cred => {
@@ -1579,21 +1593,26 @@ function App() {
       const u  = uidRef.current;
       const n  = currentNameRef.current;
       const BASE = 'https://firestore.googleapis.com/v1/projects/nl-daubcard/databases/(default)/documents';
+      const token = idTokenRef.current;
+      if (!token) return;
+      // fetch keepalive (not sendBeacon): it can carry the Authorization header the rules require.
+      const send = (url, method, body) => fetch(url, {
+        method, keepalive: true,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      }).catch(() => {});
 
       if (sc === 'host' && r) {
         const writes = [{ delete: `projects/nl-daubcard/databases/(default)/documents/sessions/${r}` }];
         if (n) writes.push({ delete: `projects/nl-daubcard/databases/(default)/documents/names/${encodeURIComponent(n.toLowerCase())}` });
-        navigator.sendBeacon(`${BASE}:commit`, new Blob([JSON.stringify({ writes })], { type: 'application/json' }));
+        send(`${BASE}:commit`, 'POST', { writes });
       } else if (sc === 'cast' && r && u) {
-        fetch(`${BASE}/sessions/${r}?updateMask.fieldPaths=players.${u}`, {
-          method: 'PATCH', keepalive: true,
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: `projects/nl-daubcard/databases/(default)/documents/sessions/${r}`, fields: {} }),
-        }).catch(() => {});
+        send(`${BASE}/sessions/${r}?updateMask.fieldPaths=players.${u}`, 'PATCH',
+          { name: `projects/nl-daubcard/databases/(default)/documents/sessions/${r}`, fields: {} });
         if (n) {
-          navigator.sendBeacon(`${BASE}:commit`, new Blob([JSON.stringify({
+          send(`${BASE}:commit`, 'POST', {
             writes: [{ delete: `projects/nl-daubcard/databases/(default)/documents/names/${encodeURIComponent(n.toLowerCase())}` }],
-          })], { type: 'application/json' }));
+          });
         }
       }
     };

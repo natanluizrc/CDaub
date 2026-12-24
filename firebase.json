@@ -2,6 +2,13 @@
   "hosting": {
     "public": ".",
     "ignore": [
+      "**/.*",
+      "**/.*/**",
+      "**/*.md",
+      "**/*.log",
+      "**/node_modules/**",
+      "tests/**",
+      "screens-reference.html",
       "firebase.json",
       ".firebaserc",
       "firestore.rules",
@@ -29,5 +36,10 @@
   "firestore": {
     "rules": "firestore.rules",
     "indexes": "firestore.indexes.json"
+  },
+  "emulators": {
+    "auth": { "port": 9099 },
+    "firestore": { "port": 8080 },
+    "ui": { "enabled": false }
   }
 }

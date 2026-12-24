@@ -166,26 +166,37 @@ welcome → home → [Criar Sala] → host (HostScreen → LobbyScreen → jogo)
 
 **Nunca usar SDK no `beforeunload`** — o browser cancela requisições assíncronas durante o page unload.
 
-Todo o cleanup de saída está centralizado no **App** com listeners `pagehide` + `beforeunload` (guard `done` evita execução dupla). **Criador e guest usam mecanismos diferentes** — `fetch PATCH keepalive` para guest (deletar campo aninhado de mapa via `:commit` updateMask é não-confiável no Firestore REST):
+Todo o cleanup de saída está centralizado no **App** com listeners `pagehide` + `beforeunload` (guard `done` evita execução dupla). Usa **Firestore REST via `fetch(..., { keepalive: true })` com `Authorization: Bearer <idToken>`** — as regras exigem login, e `sendBeacon` não envia headers. O ID token fica em `idTokenRef`, atualizado por `firebase.auth().onIdTokenChanged`.
 
-- **Criador (`screen === 'host'`)**: DELETE do documento de sessão → outros recebem `!snap.exists` → tela "Sala encerrada"
-- **Guest (`screen === 'cast'`)**: PATCH com `updateMask` remove `players.${uid}` da sessão
-- **Todos**: DELETE do documento `names/${name}` libera o nome
+- **Criador (`screen === 'host'`)**: POST `:commit` deletando o documento de sessão → outros recebem `!snap.exists` → tela "Sala encerrada"
+- **Guest (`screen === 'cast'`)**: PATCH com `updateMask` remove `players.${uid}` da sessão (deletar campo aninhado via `:commit` é não-confiável no REST)
+- **Todos**: POST `:commit` deletando `names/${name}` libera o nome
 
-```js
-navigator.sendBeacon(
-  'https://firestore.googleapis.com/v1/projects/nl-daubcard/databases/(default)/documents:commit',
-  new Blob([JSON.stringify({ writes })], { type: 'application/json' })
-);
-```
-
-O handler usa `screenRef`, `roomRef`, `uidRef` e `currentNameRef` (refs sempre atuais) para evitar closures estáticas. Registrado uma vez com `[]` deps no App.
+O handler usa `screenRef`, `roomRef`, `uidRef`, `currentNameRef` e `idTokenRef` (refs sempre atuais) para evitar closures estáticas. Registrado uma vez com `[]` deps no App.
 
 **`screenRef`** determina o papel de forma **síncrona** — `'host'` = criador, `'cast'` = guest. Nunca usar dados do Firestore (como `hostUid`) para determinar papel no `beforeunload`. O RushWord usa `isCreatorRef` pelo mesmo motivo.
 
 Para saídas explícitas (BackLink, ExitModal, inatividade), o SDK é seguro — a página não está sendo destruída.
 
-⚠️ **Problema conhecido**: extensões de browser (uBlock, AdGuard, etc.) podem bloquear `sendBeacon` para `firestore.googleapis.com` em guias normais — funciona em guia anônima e mobile. Solução pendente: sistema de presença por heartbeat.
+⚠️ **Problema conhecido**: extensões de browser (uBlock, AdGuard, etc.) podem bloquear requisições a `firestore.googleapis.com` durante o unload. Solução pendente: sistema de presença por heartbeat.
+
+## Segurança (`firestore.rules`)
+
+Tudo exige login (Anonymous Auth). Resumo:
+- `users/{uid}` — só o dono lê/escreve; sem list/delete
+- `names/{name}` — get liberado (claimName precisa checar), sem list; só cria/renova com o próprio uid; nome ativo não pode ser tomado (só expirado > 15 min); só o dono apaga
+- `sessions/{code}` — leitura para logados (list usado em `generateUniqueRoom`); host (`hostUid`) faz tudo; guest só mexe em `players.{seuUid}`, `pending.{seuUid}` e grava `winner` uma vez (se ainda `null`); sala > 4h pode ser reassumida/apagada por outro host
+
+Ao mudar campos/fluxos de escrita no app, atualizar as regras **e** os testes.
+
+### Testes (emulador — precisa de Java 21)
+- `cd tests && npm install && npm test` — testes de regras (`rules.test.mjs`)
+- Com `firebase emulators:start --only firestore,auth --project nl-daubcard` rodando:
+  - `node tests/simulate-game.mjs` — partida completa (host + 3 guests) + tentativas de abuso
+  - `tests/e2e.html` (servido localmente) — o app real apontando para os emuladores, uma aba por jogador
+- `firebase.json` `hosting.ignore` substitui o padrão do Firebase: manter `**/.*`, `**/*.md`, `**/*.log`, `tests/**` para não publicar `.git`, `.claude` etc.
+
+Deploy de regras + site juntos: `firebase deploy --only firestore:rules,hosting`.
 
 1. **WelcomeScreen** — nome do jogador (persiste em `localStorage` via `ME_KEY` — campo pré-preenchido no F5); valida e reserva nome globalmente ao clicar Continuar; `LangPicker` no topo; rodapé `t.developedBy`
 2. **HomeScreen** — saudação `t.greeting` + `t.whatToDo`; dois `HomeCard`:
@@ -253,7 +264,7 @@ Para saídas explícitas (BackLink, ExitModal, inatividade), o SDK é seguro —
 - **Back da HomeScreen** → Welcome com nome pré-preenchido; `releaseName` chamado
 - **Exit do jogo/lobby** → HomeScreen com nome ainda ativo (pode criar/entrar em outra sala)
 - **Timeout de inatividade** → Welcome com nome pré-preenchido; `releaseName` chamado
-- **`beforeunload`** (fechar aba/janela) → nome deletado via `sendBeacon` + guest removido da sala via `sendBeacon` (Firestore REST `:commit`)
+- **`beforeunload`** (fechar aba/janela) → nome deletado + guest removido da sala via `fetch keepalive` autenticado (Firestore REST)
 - `claimName` aceita o mesmo `uid` reclamando o próprio nome (re-entrada após back)
 
 ## Timeout de inatividade

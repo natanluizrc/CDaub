@@ -1,0 +1,125 @@
+// Firestore security rules tests — run against the local emulator:
+//   cd tests && npm install && npm test
+// (npm test wraps: firebase emulators:exec --only firestore "node --test")
+import { test, before, after, beforeEach } from 'node:test';
+import { readFileSync } from 'node:fs';
+import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, deleteField, collection } from 'firebase/firestore';
+
+let env;
+const NOW = Date.now();
+const HOUR = 60 * 60 * 1000;
+
+before(async () => {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-daubcard',
+    firestore: { rules: readFileSync(new URL('../firestore.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8080 },
+  });
+});
+after(() => env.cleanup());
+
+const player = (uid, name, extra = {}) => ({ id: uid, name, uid, joinedAt: NOW, card: [1, 2, 3], marked: [], bingo: false, ...extra });
+const room = (hostUid, extra = {}) => ({
+  code: '42', callerName: 'Host', hostUid, createdAt: NOW, phase: 'lobby', drawn: [], lastDrawn: null, lastDrawnAt: null,
+  players: { [hostUid]: player(hostUid, 'Host') }, winner: null, ...extra,
+});
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'users/alice'), { uid: 'alice', firstSeen: NOW, lastSeen: NOW, sessionCount: 1 });
+    await setDoc(doc(db, 'names/alice'), { uid: 'alice', name: 'Alice', lastActive: NOW });
+    await setDoc(doc(db, 'names/oldie'), { uid: 'alice', name: 'Oldie', lastActive: NOW - HOUR });
+    await setDoc(doc(db, 'sessions/42'), room('host', { players: { host: player('host', 'Host'), alice: player('alice', 'Alice') } }));
+    await setDoc(doc(db, 'sessions/77'), room('host', { code: '77', createdAt: NOW - 5 * HOUR }));
+  });
+});
+
+const anon  = () => env.unauthenticatedContext().firestore();
+const as    = (uid) => env.authenticatedContext(uid).firestore();
+
+// ---------- no login = no data ----------
+test('unauthenticated: cannot read or list anything', async () => {
+  for (const p of ['users/alice', 'names/alice', 'sessions/42']) await assertFails(getDoc(doc(anon(), p)));
+  for (const c of ['users', 'names', 'sessions']) await assertFails(getDocs(collection(anon(), c)));
+});
+test('unauthenticated: cannot write anything', async () => {
+  await assertFails(deleteDoc(doc(anon(), 'sessions/42')));
+  await assertFails(deleteDoc(doc(anon(), 'names/alice')));
+  await assertFails(setDoc(doc(anon(), 'users/x'), { uid: 'x' }));
+});
+
+// ---------- users ----------
+test('users: only the owner reads their doc; nobody lists', async () => {
+  await assertSucceeds(getDoc(doc(as('alice'), 'users/alice')));
+  await assertFails(getDoc(doc(as('bob'), 'users/alice')));
+  await assertFails(getDocs(collection(as('alice'), 'users')));
+});
+test('users: cannot write someone else’s doc or extra fields', async () => {
+  await assertSucceeds(setDoc(doc(as('bob'), 'users/bob'), { uid: 'bob', firstSeen: NOW, lastSeen: NOW, sessionCount: 1 }));
+  await assertFails(setDoc(doc(as('bob'), 'users/alice'), { uid: 'alice', sessionCount: 99 }));
+  await assertFails(setDoc(doc(as('bob'), 'users/bob'), { uid: 'bob', email: 'x@y.z' }));
+  await assertFails(deleteDoc(doc(as('alice'), 'users/alice')));
+});
+
+// ---------- names ----------
+test('names: cannot list all reserved names', async () => {
+  await assertFails(getDocs(collection(as('bob'), 'names')));
+  await assertSucceeds(getDoc(doc(as('bob'), 'names/alice')));
+});
+test('names: claim own name, valid shape only', async () => {
+  await assertSucceeds(setDoc(doc(as('bob'), 'names/bob'), { uid: 'bob', name: 'Bob', lastActive: NOW }));
+  await assertFails(setDoc(doc(as('bob'), 'names/carl'), { uid: 'carl', name: 'Carl', lastActive: NOW }));      // other uid
+  await assertFails(setDoc(doc(as('bob'), 'names/x'), { uid: 'bob', name: 'X', lastActive: NOW }));            // too short
+  await assertFails(setDoc(doc(as('bob'), 'names/bobby'), { uid: 'bob', name: 'Bob', lastActive: NOW }));      // id ≠ name
+});
+test('names: cannot steal an active name, can take an expired one', async () => {
+  await assertFails(setDoc(doc(as('bob'), 'names/alice'), { uid: 'bob', name: 'Alice', lastActive: NOW }));
+  await assertSucceeds(setDoc(doc(as('bob'), 'names/oldie'), { uid: 'bob', name: 'Oldie', lastActive: NOW }));
+});
+test('names: only the owner releases or heartbeats', async () => {
+  await assertFails(deleteDoc(doc(as('bob'), 'names/alice')));
+  await assertFails(updateDoc(doc(as('bob'), 'names/alice'), { lastActive: NOW + 1 }));
+  await assertSucceeds(updateDoc(doc(as('alice'), 'names/alice'), { lastActive: NOW + 1 }));
+  await assertSucceeds(deleteDoc(doc(as('alice'), 'names/alice')));
+});
+
+// ---------- sessions ----------
+test('sessions: host creates a room only as themselves', async () => {
+  await assertSucceeds(setDoc(doc(as('bob'), 'sessions/10'), room('bob', { code: '10' })));
+  await assertFails(setDoc(doc(as('bob'), 'sessions/11'), room('carl', { code: '11' })));
+  await assertFails(setDoc(doc(as('bob'), 'sessions/abc'), room('bob', { code: 'abc' })));
+});
+test('sessions: guest joins with own entry only', async () => {
+  await assertSucceeds(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.bob': player('bob', 'Bob') }));
+  await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.carl': player('carl', 'Carl') }));
+});
+test('sessions: guest cannot touch other players or game state', async () => {
+  await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.alice.marked': [1, 2, 3] }));
+  await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'players.alice': deleteField() }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { drawn: [1, 2, 3] }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { phase: 'playing' }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { hostUid: 'alice' }));
+});
+test('sessions: guest daubs, leaves and claims bingo once', async () => {
+  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice.marked': [1] }));
+  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Alice', 'players.alice.bingo': true }));
+  await assertFails(updateDoc(doc(as('alice'), 'sessions/42'), { winner: 'Someone else' }));
+  await assertSucceeds(updateDoc(doc(as('alice'), 'sessions/42'), { 'players.alice': deleteField() }));
+});
+test('sessions: guest can request to join a started game (pending)', async () => {
+  await assertSucceeds(updateDoc(doc(as('bob'), 'sessions/42'), { 'pending.bob': { uid: 'bob', name: 'Bob', card: [], requestedAt: NOW } }));
+  await assertFails(updateDoc(doc(as('bob'), 'sessions/42'), { 'pending.carl': { uid: 'carl', name: 'Carl' } }));
+});
+test('sessions: host runs the game; only host deletes an active room', async () => {
+  await assertSucceeds(updateDoc(doc(as('host'), 'sessions/42'), { drawn: [5], lastDrawn: 5, phase: 'playing', 'players.alice': deleteField() }));
+  await assertFails(deleteDoc(doc(as('alice'), 'sessions/42')));
+  await assertSucceeds(deleteDoc(doc(as('host'), 'sessions/42')));
+});
+test('sessions: stale room (>4h) can be reclaimed by a new host', async () => {
+  await assertSucceeds(setDoc(doc(as('bob'), 'sessions/77'), room('bob', { code: '77' })));
+});
+test('sessions: active room cannot be overwritten by another user', async () => {
+  await assertFails(setDoc(doc(as('bob'), 'sessions/42'), room('bob')));
+});
